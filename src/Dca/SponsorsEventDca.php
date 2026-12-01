@@ -18,11 +18,19 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  *
  * Beim Speichern wird automatisch:
  * - ein Zugriffstoken generiert (falls noch nicht vorhanden)
- * - ein tl_calendar_events-Eintrag im Kalender "Sponsor Events" angelegt/aktualisiert
+ * - ein tl_calendar_events-Eintrag im Kalender des Bereichs angelegt/aktualisiert
  * - ein tl_content-Element vom Typ "form" für dieses Event angelegt/aktualisiert
  */
 class SponsorsEventDca
 {
+    /**
+     * Bereich (tl_sponsors_event.area) => Titel des zugehörigen Kalenders.
+     */
+    public const CALENDARS = [
+        'sponsors' => 'Sponsor Events',
+        'kidsclub' => 'Kids-Club Events',
+    ];
+
     public function __construct(private readonly ContentUrlGenerator $urlGenerator)
     {
     }
@@ -50,12 +58,13 @@ class SponsorsEventDca
             $db->prepare("UPDATE tl_sponsors_event SET access_token=? WHERE id=?")->execute($token, $dc->id);
         }
 
-        // 2. "Sponsor Events"-Kalender finden oder anlegen
-        $calendar = CalendarModel::findOneBy('title', 'Sponsor Events');
+        // 2. Kalender des Bereichs finden oder anlegen
+        $calendarTitle = self::CALENDARS[$row['area']];
+        $calendar = CalendarModel::findOneBy('title', $calendarTitle);
         if ($calendar === null) {
             $calendar = new CalendarModel();
             $calendar->tstamp = time();
-            $calendar->title  = 'Sponsor Events';
+            $calendar->title  = $calendarTitle;
             $calendar->jumpTo = 0;
             $calendar->save();
         }
@@ -84,7 +93,6 @@ class SponsorsEventDca
 
         if ($calEvent === null) {
             $calEvent            = new CalendarEventsModel();
-            $calEvent->pid       = $calendar->id;
             $calEvent->tstamp    = time();
             $calEvent->alias     = 'sponsor-event-' . $dc->id . '-' . substr(bin2hex(random_bytes(4)), 0, 6);
             $calEvent->author    = BackendUser::getInstance()->id;
@@ -92,6 +100,8 @@ class SponsorsEventDca
             $calEvent->endTime   = null !== $startDate ? $startDate + 86399 : null;
         }
 
+        // Auch bei bestehenden Einträgen: der Bereich kann nachträglich wechseln
+        $calEvent->pid       = $calendar->id;
         $calEvent->title     = $row['title'];
         $calEvent->startDate = $startDate;
         $calEvent->endDate   = $startDate;
@@ -142,7 +152,7 @@ class SponsorsEventDca
     public function generateAccessLink(mixed $value, DataContainer $dc): string
     {
         $db  = Database::getInstance();
-        $row = $db->prepare("SELECT access_token FROM tl_sponsors_event WHERE id=?")
+        $row = $db->prepare("SELECT access_token, area FROM tl_sponsors_event WHERE id=?")
             ->execute($dc->id)->fetchAssoc();
 
         if (empty($row['access_token'])) {
@@ -151,8 +161,9 @@ class SponsorsEventDca
 
         $token = $row['access_token'];
 
-        // Zielseite aus dem jumpTo des "Sponsor Events"-Kalenders ermitteln
-        $calendar = CalendarModel::findOneBy('title', 'Sponsor Events');
+        // Zielseite aus dem jumpTo des Kalenders dieses Bereichs ermitteln
+        $calendarTitle = self::CALENDARS[$row['area']];
+        $calendar = CalendarModel::findOneBy('title', $calendarTitle);
         if ($calendar !== null && (int) $calendar->jumpTo > 0) {
             $page = PageModel::findById((int) $calendar->jumpTo);
             if ($page !== null) {
@@ -161,7 +172,7 @@ class SponsorsEventDca
             }
         }
 
-        return '— Bitte im Kalender "Sponsor Events" eine Zielseite hinterlegen. Token: ' . $token . ' —';
+        return '— Bitte im Kalender "' . $calendarTitle . '" eine Zielseite hinterlegen. Token: ' . $token . ' —';
     }
 
     /**
@@ -187,6 +198,10 @@ class SponsorsEventDca
         $args[1] = !empty($row['startDate'])
             ? Date::parse('d.m.Y', (int) $row['startDate'])
             : 'Termin offen';
+
+        if ('kidsclub' === $row['area']) {
+            $args[0] .= ' <span style="color:#999;padding-left:3px">Kids-Club</span>';
+        }
 
         // Bei begrenzten Events den Stand direkt in der Liste zeigen
         if (!empty($row['limitParticipants']) && (int) $row['maxParticipants'] > 0) {

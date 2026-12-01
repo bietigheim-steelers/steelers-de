@@ -79,7 +79,7 @@ $GLOBALS['TL_DCA']['tl_sponsors_event'] = [
     // Palettes
     'palettes' => [
         '__selector__' => ['addImage', 'limitParticipants'],
-        'default' => '{title_legend},title;{date_legend},startDate,startTime,noDateText;{teaser_legend},teaser;{image_legend},addImage;{form_legend},form_id;{participants_legend},limitParticipants;{confirmation_legend},confirmationText;{notification_legend},notificationSubject,notificationText;{notes_legend:hide},notes;{access_legend},access_link;{publish_legend},published',
+        'default' => '{title_legend},title,area;{date_legend},startDate,startTime,noDateText;{teaser_legend},teaser;{image_legend},addImage;{form_legend},form_id;{participants_legend},limitParticipants;{confirmation_legend},confirmationText;{notification_legend},notificationSubject,notificationText;{notes_legend:hide},notes;{access_legend},access_link;{publish_legend},published',
     ],
 
     // Sub-palettes
@@ -102,6 +102,16 @@ $GLOBALS['TL_DCA']['tl_sponsors_event'] = [
             'inputType' => 'text',
             'eval'      => ['mandatory' => true, 'maxlength' => 255, 'tl_class' => 'w50'],
             'sql'       => "varchar(255) NOT NULL default ''",
+        ],
+        // Bestimmt den Kalender des Events und damit die Zielseite des Zugriffslinks
+        // (App\Dca\SponsorsEventDca::CALENDARS).
+        'area' => [
+            'filter'    => true,
+            'inputType' => 'select',
+            'options'   => array_keys(SponsorsEventDca::CALENDARS),
+            'reference' => &$GLOBALS['TL_LANG']['tl_sponsors_event']['areas'],
+            'eval'      => ['tl_class' => 'w50'],
+            'sql'       => "varchar(16) NOT NULL default 'sponsors'",
         ],
         'startDate' => [
             'filter'    => true,
@@ -193,16 +203,23 @@ $GLOBALS['TL_DCA']['tl_sponsors_event'] = [
             'eval'      => ['filesOnly' => true, 'fieldType' => 'radio', 'extensions' => '%contao.image.valid_extensions%', 'mandatory' => true],
             'sql'       => "binary(16) NULL",
         ],
+        // Beim Kopieren neu erzeugen: die Spalte ist eindeutig, ein mitkopierter Token
+        // lässt "Kopieren" scheitern.
         'access_token' => [
-            'sql' => "varchar(64) NOT NULL default ''",
+            'default' => static fn (): string => bin2hex(random_bytes(32)),
+            'eval'    => ['doNotCopy' => true],
+            'sql'     => "varchar(64) NOT NULL default ''",
         ],
         'access_link' => [
             'inputType'     => 'text',
             'eval'          => ['readonly' => true, 'doNotSave' => true, 'tl_class' => 'w100 clr'],
             'load_callback' => [[SponsorsEventDca::class, 'generateAccessLink']],
         ],
+        // Eine Kopie braucht einen eigenen Kalendereintrag, sonst überschreibt sie
+        // beim Speichern den des Originals.
         'calendar_event_id' => [
-            'sql' => "int(10) unsigned NOT NULL default 0",
+            'eval' => ['doNotCopy' => true],
+            'sql'  => "int(10) unsigned NOT NULL default 0",
         ],
         'published' => [
             'toggle'    => true,

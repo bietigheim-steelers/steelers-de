@@ -1,7 +1,10 @@
 <?php
 
 $GLOBALS['TL_LANG']['tl_sponsors_event']['title'][0]       = 'Titel';
-$GLOBALS['TL_LANG']['tl_sponsors_event']['title'][1]       = 'Bitte geben Sie einen Titel für das Sponsor-Event ein.';
+$GLOBALS['TL_LANG']['tl_sponsors_event']['title'][1]       = 'Bitte geben Sie einen Titel für das Event ein.';
+$GLOBALS['TL_LANG']['tl_sponsors_event']['area'][0]        = 'Bereich';
+$GLOBALS['TL_LANG']['tl_sponsors_event']['area'][1]        = 'Legt den Kalender und damit die Zielseite des Zugriffslinks fest. Nach einer Änderung speichern und den neuen Link verwenden.';
+$GLOBALS['TL_LANG']['tl_sponsors_event']['areas']          = ['sponsors' => 'Sponsoren', 'kidsclub' => 'Kids-Club'];
 $GLOBALS['TL_LANG']['tl_sponsors_event']['startDate'][0]   = 'Datum';
 $GLOBALS['TL_LANG']['tl_sponsors_event']['startDate'][1]   = 'Datum des Events. Kann leer bleiben, wenn der Termin noch nicht feststeht – dann erscheint im Formular statt des Datums ein Hinweis und der Kalendereintrag taucht in keiner Terminliste auf, bis das Datum nachgetragen wird.';
 $GLOBALS['TL_LANG']['tl_sponsors_event']['noDateText'][0]  = 'Text statt Datum';
@@ -31,7 +34,7 @@ $GLOBALS['TL_LANG']['tl_sponsors_event']['notificationText'][1] = 'Reiner Text o
 $GLOBALS['TL_LANG']['tl_sponsors_event']['notes'][0]       = 'Interne Notizen';
 $GLOBALS['TL_LANG']['tl_sponsors_event']['notes'][1]       = 'Optionale interne Notizen zu diesem Event.';
 $GLOBALS['TL_LANG']['tl_sponsors_event']['access_link'][0] = 'Zugriffslink';
-$GLOBALS['TL_LANG']['tl_sponsors_event']['access_link'][1] = 'Dieser Link kann an den Sponsor verschickt werden. Nur mit diesem Link kann das Formular ausgefüllt werden. Bitte zuerst speichern, damit der Link generiert wird.';
+$GLOBALS['TL_LANG']['tl_sponsors_event']['access_link'][1] = 'Dieser Link kann an die Eingeladenen (Sponsor bzw. Kids-Club-Mitglieder) verschickt werden. Nur mit diesem Link kann das Formular ausgefüllt werden. Bitte zuerst speichern, damit der Link generiert wird.';
 $GLOBALS['TL_LANG']['tl_sponsors_event']['published'][0]   = 'Veröffentlicht';
 $GLOBALS['TL_LANG']['tl_sponsors_event']['published'][1]   = 'Event veröffentlichen.';
 
@@ -54,11 +57,11 @@ $GLOBALS['TL_LANG']['tl_sponsors_event']['access_legend'] = 'Zugriffslink';
 $GLOBALS['TL_LANG']['tl_sponsors_event']['publish_legend']= 'Veröffentlichung';
 
 // Operations
-$GLOBALS['TL_LANG']['tl_sponsors_event']['edit']   = ['Bearbeiten', 'Sponsor-Event ID %s bearbeiten'];
-$GLOBALS['TL_LANG']['tl_sponsors_event']['copy']   = ['Kopieren', 'Sponsor-Event ID %s kopieren'];
-$GLOBALS['TL_LANG']['tl_sponsors_event']['delete'] = ['Löschen', 'Sponsor-Event ID %s löschen'];
-$GLOBALS['TL_LANG']['tl_sponsors_event']['show']   = ['Details', 'Details von Sponsor-Event ID %s anzeigen'];
-$GLOBALS['TL_LANG']['tl_sponsors_event']['toggle'] = ['Veröffentlichen', 'Sponsor-Event ID %s veröffentlichen/verstecken'];
+$GLOBALS['TL_LANG']['tl_sponsors_event']['edit']   = ['Bearbeiten', 'Event ID %s bearbeiten'];
+$GLOBALS['TL_LANG']['tl_sponsors_event']['copy']   = ['Kopieren', 'Event ID %s kopieren'];
+$GLOBALS['TL_LANG']['tl_sponsors_event']['delete'] = ['Löschen', 'Event ID %s löschen'];
+$GLOBALS['TL_LANG']['tl_sponsors_event']['show']   = ['Details', 'Details von Event ID %s anzeigen'];
+$GLOBALS['TL_LANG']['tl_sponsors_event']['toggle'] = ['Veröffentlichen', 'Event ID %s veröffentlichen/verstecken'];
 
 // Errors
 $GLOBALS['TL_LANG']['tl_sponsors_event']['invalidToken'] = 'Ungültiger oder abgelaufener Zugriffslink.';

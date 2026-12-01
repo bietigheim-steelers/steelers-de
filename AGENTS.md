@@ -403,6 +403,22 @@ senden per POST an die aktuelle URL, der Parameter ist beim Absenden also noch v
 `App\Sponsors\SponsorsEventResolver` liest ihn (nur veröffentlichte Events) und wird von
 beiden Ersetzungswegen genutzt.
 
+**Bereiche (Sponsoren / Kids-Club)** – Kids-Club-Events laufen über dieselbe Tabelle,
+dasselbe Modul und dieselben Tokens/Insert-Tags (`sponsor_event_*`); das Backend-Modul heißt
+*Sponsoren & Kids-Club Events*. Einziger Unterschied ist `tl_sponsors_event.area`
+(`sponsors`/`kidsclub`): Es bestimmt den Kalender (`SponsorsEventDca::CALENDARS`) und damit
+über dessen `jumpTo` die Zielseite des Zugriffslinks.
+
+Einrichtung Kids-Club:
+
+1. `contao:migrate --migrations-only` (`SponsorsEventAreaMigration` legt `area` an).
+2. Contao-Formular mit dem Namen des Kindes anlegen. Die Mitgliedschaft im Kids-Club wird
+   **nicht** geprüft, Eltern- und Geburtsdaten liegen aus der Kids-Club-Anmeldung vor.
+   Kein Feldname darf `begleitperson` enthalten, dann zählt jede Anmeldung einen Platz.
+3. Seite mit dem Modul *Sponsor-Event Formular* anlegen.
+4. Ein Event mit Bereich *Kids-Club* speichern (legt den Kalender *Kids-Club Events* an),
+   im Kalender die Seite als Weiterleitungsseite eintragen und den Zugriffslink neu laden.
+
 **Bestätigungsseite** – nutzt unverändert die dynamische Bestätigungsseite (siehe oben).
 `App\InsertTag\SponsorsEventInsertTag` stellt Insert-Tags bereit, die in
 *Formular → Bestätigungstext* (`tl_form.confirmation`) eingesetzt werden:
