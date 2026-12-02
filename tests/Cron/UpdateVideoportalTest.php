@@ -123,8 +123,8 @@ final class UpdateVideoportalTest extends TestCase
 
         self::assertSame([
             'https://www.youtube.com/watch?v=del20001' => [
-                'headline' => '11.01.2026 - Highlights - Bietigheim Steelers vs. Eisbären Regensburg',
-                'categories' => [36, 29],
+                'headline' => '11.01.2026 - Pressekonferenz - Bietigheim Steelers vs. Eisbären Regensburg',
+                'categories' => [36, 30],
                 'game_id' => 102,
             ],
         ], $this->entriesByLink('del2'));
