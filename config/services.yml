@@ -68,6 +68,9 @@ services:
   App\Dca\AppDca:
     public: true
 
+  App\Dca\FormCategoryDca:
+    public: true
+
   # --- Rechnungen fuer Gruppenbestellungen ----------------------------------
   # Anderes Nummernformat: eigene Klasse mit InvoiceNumberGeneratorInterface schreiben und
   # hier als Alias eintragen (der Standard wird sonst automatisch verdrahtet).

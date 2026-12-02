@@ -781,3 +781,16 @@ Wichtig:
 - Ausrollen: `contao:migrate --migrations-only` (`InvoiceMigration` legt `tl_invoice` und
   `tl_invoice_counter` an), `composer install` (mPDF, FPDI), Briefpapier hochladen.
 - Tests: `tests/Invoice/InvoiceCalculatorTest.php`.
+
+## Formular-Kategorien
+
+Die Formularliste im Backend ist nach `tl_form.category` gruppiert (statt nach Anfangsbuchstabe).
+Die Kategorie ist ein Freitextfeld mit Vorschlägen aus den vorhandenen Werten – eine neue Kategorie
+entsteht durch Eintippen, es gibt keine feste Liste. Titel enthalten nur noch „Formular – Variante“.
+
+- DCA: `contao/dca/tl_form.php` (Sortierung `category, title`, `label.group_callback`),
+  Callbacks in `App\Dca\FormCategoryDca` (leere Kategorie → Gruppe „Ohne Kategorie“).
+- `App\Migration\FormCategoryMigration` legt die Spalte an und teilt Titel mit mindestens zwei
+  Trennern (` - `/` – `) in Kategorie und Rest; Titel mit nur einem Trenner und der Alias bleiben unverändert.
+- Ausrollen: `contao:migrate --migrations-only`. Nicht in der Vorschau geprüft: ob `datalist` im
+  Textfeld die Vorschläge anzeigt und ob die Gruppenüberschriften die Kategorie zeigen – lokal ansehen.

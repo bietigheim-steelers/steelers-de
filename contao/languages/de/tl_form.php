@@ -11,3 +11,5 @@ $GLOBALS['TL_LANG']['tl_form']['cleverreachFormId'] = array(
 );
 
 $GLOBALS['TL_LANG']['tl_form']['cleverreach_legend'] = 'CleverReach';
+
+$GLOBALS['TL_LANG']['tl_form']['category'] = array('Kategorie', 'Gruppiert die Formularliste (z. B. „Sponsoren“, „Kids-Club“). Neue Kategorie einfach eintippen; vorhandene werden vorgeschlagen.');
