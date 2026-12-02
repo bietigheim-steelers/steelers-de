@@ -106,12 +106,8 @@ final class UpdateVideoportalTest extends TestCase
     {
         ($this->cron)();
 
+        // Highlights from the SportEurope feed are not turned into news entries (only press conferences)
         self::assertSame([
-            'https://www.youtube.com/watch?v=setv0001' => [
-                'headline' => '12.01.2026 - Highlights - Kassel Huskies vs. Bietigheim Steelers',
-                'categories' => [36, 29],
-                'game_id' => 103,
-            ],
             'https://www.youtube.com/watch?v=setv0002' => [
                 'headline' => '12.01.2026 - Pressekonferenz - Kassel Huskies vs. Bietigheim Steelers',
                 'categories' => [36, 30],
@@ -119,8 +115,8 @@ final class UpdateVideoportalTest extends TestCase
             ],
             // title starts with "Bietigheim" (strpos() === 0)
             'https://www.youtube.com/watch?v=setv0005' => [
-                'headline' => '12.01.2026 - Highlights - Kassel Huskies vs. Bietigheim Steelers',
-                'categories' => [36, 29],
+                'headline' => '12.01.2026 - Pressekonferenz - Kassel Huskies vs. Bietigheim Steelers',
+                'categories' => [36, 30],
                 'game_id' => 103,
             ],
         ], $this->entriesByLink('setv'));
