@@ -64,6 +64,10 @@ class AppExtension extends AbstractExtension
   //   fallback                                  -> $value (titleText)
   public function pageTitle(string $value, int $articleId): string
   {
+    if ($articleId <= 0) {
+      return $value;
+    }
+
     $article = ArticleModel::findByPk($articleId);
 
     if (!$article) {
