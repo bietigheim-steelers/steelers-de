@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Twig;
 
+use App\SeasonTicket\FormConfig;
 use App\Twig\AppExtension;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,21 +14,21 @@ final class AppExtensionTest extends TestCase
 {
     public function testPageTitleReturnsOriginalValueWhenArticleIdIsZero(): void
     {
-        $extension = new AppExtension(new RequestStack());
+        $extension = new AppExtension(new RequestStack(), self::createStub(FormConfig::class));
 
         self::assertSame('Default Title', $extension->pageTitle('Default Title', 0));
     }
 
     public function testTruncateTextReturnsOriginalValueWhenShortEnough(): void
     {
-        $extension = new AppExtension(new RequestStack());
+        $extension = new AppExtension(new RequestStack(), self::createStub(FormConfig::class));
 
         self::assertSame('Short text', $extension->truncateText('Short text', 20));
     }
 
     public function testTruncateTextTruncatesOnWordBoundaryAndAddsEllipsis(): void
     {
-        $extension = new AppExtension(new RequestStack());
+        $extension = new AppExtension(new RequestStack(), self::createStub(FormConfig::class));
 
         $result = $extension->truncateText('Hello world from Steelers', 11);
 
@@ -36,7 +37,7 @@ final class AppExtensionTest extends TestCase
 
     public function testTruncateTextHandlesLongMultilineHtmlAndSpecialCharacters(): void
     {
-        $extension = new AppExtension(new RequestStack());
+        $extension = new AppExtension(new RequestStack(), self::createStub(FormConfig::class));
 
         $value = <<<'HTML'
 Die neue DEL2-Saison 2025/2026 steht in den Startl🔥chern und sie wird hoffentlich etwas ganz Besonderes werden. Insgesamt 26 Hauptrundenspiele warten auf Euch und bei 7 Heimspielen setzen wir ein echtes Highlight: Unsere Mottospieltage!
@@ -72,7 +73,7 @@ HTML;
 
     public function testTruncateTextWithExactProvidedHtmlSnippet(): void
     {
-        $extension = new AppExtension(new RequestStack());
+        $extension = new AppExtension(new RequestStack(), self::createStub(FormConfig::class));
 
         $value = <<<'HTML'
 
@@ -94,21 +95,21 @@ HTML;
         $requestStack = new RequestStack();
         $requestStack->push(Request::create('https://steelers.de/news'));
 
-        $extension = new AppExtension($requestStack);
+        $extension = new AppExtension($requestStack, self::createStub(FormConfig::class));
 
         self::assertSame('https://steelers.de/path', $extension->addDomain('/path'));
     }
 
     public function testAddDomainReturnsInputWhenNoCurrentRequestExists(): void
     {
-        $extension = new AppExtension(new RequestStack());
+        $extension = new AppExtension(new RequestStack(), self::createStub(FormConfig::class));
 
         self::assertSame('/path', $extension->addDomain('/path'));
     }
 
     public function testGetUrlParamsParsesQueryString(): void
     {
-        $extension = new AppExtension(new RequestStack());
+        $extension = new AppExtension(new RequestStack(), self::createStub(FormConfig::class));
 
         self::assertSame(
             ['v' => 'abc123', 't' => '10'],
@@ -118,14 +119,14 @@ HTML;
 
     public function testDecodeEntitiesDecodesMultipleTimes(): void
     {
-        $extension = new AppExtension(new RequestStack());
+        $extension = new AppExtension(new RequestStack(), self::createStub(FormConfig::class));
 
         self::assertSame('Tom & Jerry', $extension->decodeEntities('Tom &amp;amp; Jerry'));
     }
 
     public function testAddRootAppendsPathToProjectRootReference(): void
     {
-        $extension = new AppExtension(new RequestStack());
+        $extension = new AppExtension(new RequestStack(), self::createStub(FormConfig::class));
 
         $result = str_replace('\\', '/', $extension->addRoot('/var/tmp'));
 
