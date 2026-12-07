@@ -1,0 +1,16 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% set kicker = 'Teamcheck' %}
+
+{% block default_headline %}Kurzinterview{% endblock %}
+
+{% block body %}
+  <ul class="gd-list gd-list--quiz">
+    {% for row in page.data.rows|slice(0, 7) %}
+      <li>
+        {% if row.photo %}<img src="{{ row.photo }}" alt="" loading="lazy">{% else %}<span class="gd-num">?</span>{% endif %}
+        <p class="gd-main"><span>{{ row.question }}</span><strong>{{ row.answer }}</strong></p>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

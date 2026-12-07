@@ -43,6 +43,7 @@ $GLOBALS['BE_MOD']['content']['tilastot_season_ticket'] = array('tables' => arra
 $GLOBALS['BE_MOD']['content']['sponsors_events'] = array('tables' => array('tl_sponsors_event'));
 $GLOBALS['BE_MOD']['content']['auction_bids'] = array('tables' => array('steelers_auktion'));
 $GLOBALS['BE_MOD']['content']['invoices'] = array('tables' => array('tl_invoice'));
+$GLOBALS['BE_MOD']['content']['gameday'] = array('tables' => array('tl_gameday_issue', 'tl_gameday_page'));
 
 /* App: Aufbau und Inhalte der mobilen App (API: /api/v1/app/*, Vertrag docs/openapi.yaml) */
 $GLOBALS['BE_MOD']['app'] = array(

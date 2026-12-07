@@ -1,0 +1,981 @@
+/*
+ * Spieltagsmagazin. Build: files/css/gameday.css (npm run css-gameday-build).
+ *
+ * Gestaltung wie die Social-Media-Grafiken (steelers-tools, Saison 26/27): dunkles Grün mit
+ * Flammenmuster, Flammenband unten, Schlagzeilen in PP Right Grotesk, darüber in Schreibschrift
+ * (Shatter Brush) ein Stück in die Buchstaben hineingeschoben. Hintergründe, Flammen, Logos und
+ * Schriften liegen in files/gameday/ (siehe AGENTS.md).
+ *
+ * Alle Seitenmaße sind Pixel im festen 720 × 1280-Canvas; skaliert wird der Canvas als Ganzes,
+ * deshalb gibt es hier keine Breakpoints für Seiteninhalte.
+ */
+@import "tailwind.css";
+
+@font-face {
+  font-family: "Gameday Tall";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/files/gameday/fonts/PPRightGrotesk-TallRegular.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Gameday Tall";
+  font-weight: 900;
+  font-display: swap;
+  src: url("/files/gameday/fonts/PPRightGrotesk-TallBlack.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Gameday Compact";
+  font-weight: 900;
+  font-display: swap;
+  src: url("/files/gameday/fonts/PPRightGrotesk-CompactBlack.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Gameday Script";
+  font-display: swap;
+  src: url("/files/gameday/fonts/ShatterBrush.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Gameday Caption";
+  font-style: italic;
+  font-weight: 200;
+  font-display: swap;
+  src: url("/files/gameday/fonts/Poppins-ExtraLightItalic.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Gameday Text";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/files/gameday/fonts/Inter-Regular.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Gameday Text";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/files/gameday/fonts/Inter-Bold.woff") format("woff");
+}
+
+@font-face {
+  font-family: "Gameday Text";
+  font-weight: 800;
+  font-display: swap;
+  src: url("/files/gameday/fonts/Inter-ExtraBold.woff") format("woff");
+}
+
+/* --- Dokument -------------------------------------------------------------- */
+
+.gd {
+  @apply m-0 text-white;
+  font-family: "Gameday Text", "Lucida Sans Unicode", Geneva, Verdana, sans-serif;
+  background: #0b1a11;
+  --gd-scale: 0.5;
+}
+
+.gd-sr {
+  @apply sr-only;
+}
+
+.gd-empty {
+  @apply p-8 text-center;
+}
+
+/* Liste (Backend-Vorschau und ohne JavaScript): Seiten untereinander */
+.gd-pages {
+  @apply flex flex-col items-center gap-3 py-3;
+}
+
+.gd-page {
+  position: relative;
+  overflow: hidden;
+  width: calc(720px * var(--gd-scale));
+  height: calc(1280px * var(--gd-scale));
+  flex: none;
+}
+
+/*
+ * Farbwelt je Seite: grün für die Steelers, blau für den Gegner (wie die Auswärts-Grafiken).
+ * --gd-green ist das Steelers-Grün der Grafiken, --gd-lt die helle Variante für kleine Schrift.
+ */
+.gd-canvas {
+  --gd-base: #122418;
+  --gd-green: #008d36;
+  --gd-lt: #46c477;
+  --gd-hl: rgb(0 141 54 / 0.5);
+  --gd-line: rgb(255 255 255 / 0.16);
+  --gd-grey: #d9d9d9;
+  --gd-glow: 0 0 28px rgb(0 0 0 / 0.85);
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 720px;
+  height: 1280px;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 36px 44px 30px;
+  transform: scale(var(--gd-scale));
+  transform-origin: 0 0;
+  background: var(--gd-base) url("/files/gameday/img/bg-dark.webp") center / cover no-repeat;
+  font-size: 22px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.gd-canvas--blue {
+  --gd-base: #0e2230;
+  --gd-green: #009cde;
+  --gd-lt: #5cc6f2;
+  --gd-hl: rgb(0 156 222 / 0.45);
+
+  background-image: url("/files/gameday/img/bg-dark-blue.webp");
+}
+
+/* Flammenband am unteren Rand */
+.gd-canvas::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 200px;
+  background: url("/files/gameday/img/flames-green.webp") left bottom / auto 200px repeat-x;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.gd-canvas--blue::after {
+  background-image: url("/files/gameday/img/flames-blue.webp");
+}
+
+.gd-canvas > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Text liegt über den Flammen */
+.gd-head,
+.gd-title,
+.gd-body,
+.gd-foot,
+.gd-cover {
+  z-index: 2 !important;
+}
+
+.gd-canvas :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+.gd-canvas :where(ul, ol) {
+  list-style: none;
+}
+
+/* --- Blätteransicht -------------------------------------------------------- */
+
+.gd-book .gd {
+  @apply flex flex-col overflow-hidden;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.gd-book .gd-stage {
+  @apply flex flex-1 items-center justify-center overflow-hidden;
+  min-height: 0;
+}
+
+.gd-book .gd-stage.is-ready .gd-pages {
+  display: none;
+}
+
+.gd-flip {
+  transition: transform 0.4s ease;
+}
+
+.gd-flip .gd-page {
+  background: #0b1a11;
+}
+
+.gd-bar {
+  @apply flex items-center justify-center gap-4 px-3 py-2 text-sm;
+}
+
+.gd-bar[hidden],
+.gd-overview[hidden] {
+  display: none;
+}
+
+.gd-bar button,
+.gd-overview-close {
+  @apply rounded-full border border-white/30 bg-transparent px-4 py-1 text-white hover:bg-white/10;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+.gd-bar button:disabled {
+  @apply opacity-30;
+  cursor: default;
+}
+
+.gd-overview {
+  @apply fixed inset-0 z-50 flex flex-col items-end gap-3 overflow-auto p-4;
+  background: rgb(8 20 13 / 0.97);
+}
+
+.gd-overview-grid {
+  @apply flex w-full flex-wrap justify-center gap-4;
+}
+
+.gd-overview-grid button {
+  @apply border-2 border-transparent bg-transparent p-0 text-white;
+  --gd-scale: 0.2;
+  cursor: pointer;
+}
+
+.gd-overview-grid button[aria-current="true"] {
+  border-color: #008d36;
+}
+
+.gd-overview-grid .gd-page {
+  pointer-events: none;
+}
+
+/* --- Rahmen ---------------------------------------------------------------- */
+
+.gd-fill {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gd-fill--contain {
+  object-fit: contain;
+}
+
+.gd-shade {
+  position: absolute !important;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(18 36 24 / 0.78) 0%, rgb(18 36 24 / 0.9) 45%, rgb(14 28 19 / 0.96) 100%);
+}
+
+.gd-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gd-head img {
+  height: 76px;
+  filter: drop-shadow(0 0 14px rgb(0 0 0 / 0.55));
+}
+
+/* Zeile mit feiner Linie, rechtsbündig – wie die Unterzeile der Story-Grafiken */
+.gd-head p {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 18px;
+  padding-left: 24px;
+  font-family: "Gameday Caption", "Gameday Text", sans-serif;
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 200;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.gd-head p::before {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--gd-green);
+}
+
+.gd-head strong {
+  font-weight: 200;
+}
+
+.gd-head span {
+  color: var(--gd-lt);
+}
+
+/* Schlagzeile: weiße Grotesk, die Schreibschrift darüber überlappt die oberen Buchstaben */
+.gd-title {
+  flex: none;
+  margin-top: 26px;
+}
+
+.gd-title p {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 -38px 6px !important;
+  color: var(--gd-grey);
+  font-family: "Gameday Script", "Gameday Caption", cursive;
+  font-size: 76px;
+  line-height: 1.05;
+  text-shadow: var(--gd-glow);
+  transform: rotate(-2deg);
+  transform-origin: left bottom;
+}
+
+.gd-title h2 {
+  position: relative;
+  z-index: 1;
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: "Gameday Tall", "Gameday Compact", sans-serif;
+  font-size: 128px;
+  font-weight: 900;
+  line-height: 0.86;
+  text-shadow: var(--gd-glow);
+  text-transform: uppercase;
+  -webkit-box-orient: vertical;
+  /* höchstens zwei Zeilen */
+  -webkit-line-clamp: 2;
+}
+
+.gd-body {
+  flex: 1;
+  min-height: 0;
+  margin: 34px 0 118px;
+  overflow: hidden;
+}
+
+.gd-foot {
+  position: absolute !important;
+  right: 44px;
+  bottom: 28px;
+  left: 44px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: "Gameday Caption", "Gameday Text", sans-serif;
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 200;
+  text-shadow: 0 0 12px rgb(0 0 0 / 0.9);
+}
+
+.gd-foot strong {
+  font-family: "Gameday Compact", "Gameday Tall", sans-serif;
+  font-size: 34px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.gd-link {
+  position: absolute !important;
+  inset: 0;
+  z-index: 2;
+}
+
+/* --- Bausteine ------------------------------------------------------------- */
+
+/* Zwischenüberschrift in Schreibschrift */
+.gd-sub {
+  margin: 14px 0 4px !important;
+  color: var(--gd-grey);
+  font-family: "Gameday Script", "Gameday Caption", cursive;
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1;
+  text-shadow: var(--gd-glow);
+}
+
+.gd-text p {
+  margin-bottom: 18px !important;
+}
+
+.gd-text--small {
+  font-size: 18px;
+  opacity: 0.85;
+}
+
+.gd-note {
+  margin-top: 18px !important;
+  font-size: 18px;
+  opacity: 0.85;
+}
+
+.gd-box {
+  margin-top: 28px;
+  border-left: 6px solid var(--gd-green);
+  background: rgb(255 255 255 / 0.08);
+  padding: 18px 22px 2px;
+  font-size: 20px;
+}
+
+.gd-photo {
+  width: 632px;
+  height: 420px;
+  margin-bottom: 26px;
+  object-fit: cover;
+  box-shadow: 0 0 40px rgb(0 0 0 / 0.5);
+}
+
+.gd-num {
+  color: var(--gd-lt);
+  font-family: "Gameday Compact", "Gameday Tall", sans-serif;
+  font-weight: 900;
+}
+
+.gd-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.gd-main strong,
+.gd-main span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gd-list li {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--gd-line);
+  padding: 5px 0;
+}
+
+.gd-list .gd-num {
+  width: 52px;
+  flex: none;
+  font-size: 44px;
+  text-align: center;
+}
+
+.gd-list .gd-main strong {
+  font-weight: 700;
+}
+
+.gd-list .gd-main span {
+  font-size: 18px;
+  opacity: 0.75;
+}
+
+.gd-list--quiz li {
+  padding: 14px 0;
+}
+
+.gd-list--quiz img,
+.gd-list--quiz .gd-num {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.gd-list--quiz .gd-num {
+  display: grid;
+  place-items: center;
+  background: rgb(255 255 255 / 0.1);
+  font-size: 56px;
+}
+
+.gd-list--quiz .gd-main span {
+  font-size: 20px;
+  white-space: normal;
+}
+
+.gd-list--quiz .gd-main strong {
+  font-family: "Gameday Tall", sans-serif;
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.gd-author {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.gd-author img {
+  width: 280px;
+  height: 340px;
+  object-fit: cover;
+  box-shadow: 0 0 40px rgb(0 0 0 / 0.5);
+}
+
+.gd-author p {
+  display: flex;
+  flex-direction: column;
+}
+
+.gd-author strong {
+  font-family: "Gameday Tall", sans-serif;
+  font-size: 54px;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.gd-author span {
+  color: var(--gd-grey);
+  font-family: "Gameday Script", cursive;
+  font-size: 50px;
+  line-height: 1.1;
+}
+
+.gd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-table th,
+.gd-table td {
+  padding: 6px 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.gd-table th {
+  color: var(--gd-lt);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gd-table th:nth-child(2),
+.gd-table td:nth-child(2) {
+  text-align: left;
+}
+
+.gd-table td {
+  border-top: 1px solid var(--gd-line);
+}
+
+.gd-table tr.is-highlight td {
+  background: var(--gd-hl);
+  font-weight: 700;
+}
+
+.gd-team {
+  display: flex;
+  max-width: 320px;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gd-team img {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  object-fit: contain;
+}
+
+.gd-roster h3 {
+  margin: 0 0 2px;
+}
+
+.gd-roster ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
+  margin-bottom: 6px;
+}
+
+.gd-roster li {
+  display: flex;
+  height: 39px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--gd-line);
+  font-size: 20px;
+}
+
+.gd-roster .gd-num {
+  width: 38px;
+  flex: none;
+  font-size: 28px;
+  text-align: right;
+}
+
+.gd-roster img {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  object-fit: cover;
+}
+
+.gd-roster .gd-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gd-roster--dense .gd-sub {
+  font-size: 40px;
+}
+
+.gd-roster--dense li {
+  height: 34px;
+  font-size: 18px;
+}
+
+.gd-roster--dense img {
+  width: 28px;
+  height: 28px;
+}
+
+.gd-scorers li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid var(--gd-line);
+  padding: 10px 0;
+}
+
+.gd-scorers img,
+.gd-photo-empty {
+  width: 130px;
+  height: 130px;
+  flex: none;
+  background: rgb(255 255 255 / 0.1);
+  object-fit: cover;
+}
+
+.gd-photo-empty {
+  display: grid;
+  place-items: center;
+  color: var(--gd-lt);
+  font-family: "Gameday Compact", sans-serif;
+  font-size: 64px;
+  font-weight: 900;
+}
+
+.gd-scorers .gd-main strong {
+  font-family: "Gameday Tall", sans-serif;
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: normal;
+}
+
+.gd-scorers .gd-main span {
+  font-size: 18px;
+  opacity: 0.8;
+}
+
+.gd-scorers dl {
+  display: flex;
+  gap: 14px;
+  text-align: center;
+}
+
+.gd-scorers dt {
+  color: var(--gd-lt);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gd-scorers dd {
+  min-width: 52px;
+  font-family: "Gameday Compact", sans-serif;
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.gd-scorers .is-total dd {
+  background: var(--gd-green);
+}
+
+/* Heim gegen Gast: Logos mit der Schreibschrift-"Vs" dazwischen wie auf dem Matchup-Bild */
+.gd-versus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.gd-versus figure {
+  display: flex;
+  width: 250px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.gd-versus img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 18px rgb(0 0 0 / 0.6));
+}
+
+.gd-versus figcaption {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gd-versus > span {
+  margin-top: -20px;
+  font-family: "Gameday Script", cursive;
+  font-size: 96px;
+  line-height: 1;
+  text-shadow: var(--gd-glow);
+}
+
+.gd-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 24px 0 !important;
+  text-align: center;
+}
+
+.gd-tiles div {
+  background: rgb(255 255 255 / 0.08);
+  border-bottom: 4px solid var(--gd-green);
+  padding: 10px;
+}
+
+.gd-tiles dd {
+  font-family: "Gameday Compact", sans-serif;
+  font-size: 72px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.gd-tiles dt {
+  color: var(--gd-lt);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gd-results li {
+  display: grid;
+  height: 48px;
+  grid-template-columns: 84px 1fr 34px 90px 34px 1fr 46px;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--gd-line);
+  font-size: 19px;
+}
+
+.gd-results img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.gd-results strong {
+  font-family: "Gameday Compact", sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.gd-results .is-win strong {
+  background: #008d36;
+}
+
+.gd-results .is-loss strong {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.gd-results .gd-home {
+  text-align: right;
+}
+
+.gd-results .gd-home,
+.gd-results .gd-away {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gd-results .gd-date,
+.gd-results small {
+  font-size: 16px;
+  opacity: 0.75;
+}
+
+.gd-facts li {
+  display: flex;
+  min-height: 150px;
+  align-items: center;
+  gap: 28px;
+  border-bottom: 1px solid var(--gd-line);
+}
+
+.gd-facts strong {
+  min-width: 250px;
+  color: var(--gd-lt);
+  font-family: "Gameday Tall", sans-serif;
+  font-size: 120px;
+  font-weight: 400;
+  line-height: 1;
+  text-shadow: var(--gd-glow);
+}
+
+.gd-facts p {
+  font-size: 24px;
+}
+
+.gd-schedule li {
+  display: flex;
+  height: 66px;
+  gap: 20px;
+  border-bottom: 1px solid var(--gd-line);
+  padding: 9px 16px;
+  font-size: 20px;
+}
+
+.gd-schedule li.is-home {
+  background: var(--gd-hl);
+}
+
+.gd-schedule .gd-date {
+  display: flex;
+  width: 150px;
+  flex: none;
+  flex-direction: column;
+}
+
+.gd-schedule .gd-date span {
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+.gd-schedule .gd-main strong,
+.gd-schedule .gd-main span {
+  line-height: 1.25;
+}
+
+.gd-imprint div {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--gd-line);
+  padding: 10px 0;
+  font-size: 19px;
+}
+
+.gd-imprint dt {
+  width: 210px;
+  flex: none;
+  color: var(--gd-lt);
+}
+
+.gd-imprint + .gd-text {
+  margin-top: 28px;
+}
+
+/* --- Titelseite ------------------------------------------------------------ */
+
+.gd-cover-shade {
+  position: absolute !important;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(18 36 24 / 0.7) 0%, transparent 20%, transparent 40%, rgb(18 36 24 / 0.55) 62%, rgb(14 28 19 / 0.97) 86%);
+}
+
+.gd-cover {
+  position: absolute !important;
+  right: 44px;
+  bottom: 116px;
+  left: 44px;
+  text-align: center;
+}
+
+/* Schreibschrift, ein Stück in die Schlagzeile geschoben (abhängig von deren Größe) */
+.gd-cover-kicker {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 calc(var(--gd-headline) * -0.1) !important;
+  color: var(--gd-grey);
+  font-family: "Gameday Script", cursive;
+  font-size: 92px;
+  line-height: 1;
+  text-shadow: var(--gd-glow);
+  transform: rotate(-3deg);
+}
+
+/* immer eine Zeile; die Größe berechnet CoverHeadline (src/Gameday) */
+.gd-cover h2 {
+  font-family: "Gameday Tall", sans-serif;
+  font-size: var(--gd-headline);
+  font-weight: 400;
+  line-height: 0.82;
+  text-shadow: var(--gd-glow);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.gd-cover-sub {
+  margin-top: 18px !important;
+  font-size: 22px;
+  opacity: 0.9;
+}
+
+.gd-cover .gd-versus {
+  gap: 44px;
+  margin: 34px 0 22px;
+}
+
+.gd-cover .gd-versus img {
+  width: 150px;
+  height: 140px;
+}
+
+.gd-cover .gd-versus > span {
+  margin-top: 0;
+}
+
+.gd-cover .gd-versus > strong {
+  width: 150px;
+  font-family: "Gameday Tall", sans-serif;
+  font-size: 56px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+/* Datum in einer Zeile mittig unter den Logos, links und rechts eine feine Linie */
+.gd-cover-date {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-family: "Gameday Caption", "Gameday Text", sans-serif;
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 200;
+  white-space: nowrap;
+}
+
+.gd-cover-date::before,
+.gd-cover-date::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--gd-green);
+}

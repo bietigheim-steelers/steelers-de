@@ -1,0 +1,8 @@
+{# Kopfzeile: Logo links, rechts "N° 10 | 2026/27" hinter einer feinen Linie. #}
+<header class="gd-head">
+  <img src="/files/gameday/img/steelers-{{ blue ? 'white' : 'green' }}.svg" alt="Bietigheim Steelers">
+  <p>
+    <strong>{% if issue.number %}N° {{ issue.number }}{% endif %}{% if issue.number and issue.season %} | {% endif %}{{ issue.season }}</strong>
+    <span>{{ issue.league }}</span>
+  </p>
+</header>

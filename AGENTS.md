@@ -4,18 +4,19 @@ Custom Contao 5.7 CMS application for the **Bietigheim Steelers** ice hockey tea
 
 ## Stack
 
-| Layer | Technology |
-|-------|-----------|
-| CMS | Contao 5.7 (Symfony-based) |
-| PHP | 8.4 |
-| Namespace | `App\` → `src/` |
-| Frontend build | Vite 3 + Tailwind CSS 4.3 (in `assets/`) |
-| Vue | 3.2 |
-| Deployment | Deployer (`deploy.php`) |
+| Layer          | Technology                               |
+| -------------- | ---------------------------------------- |
+| CMS            | Contao 5.7 (Symfony-based)               |
+| PHP            | 8.4                                      |
+| Namespace      | `App\` → `src/`                          |
+| Frontend build | Vite 3 + Tailwind CSS 3.2 (in `assets/`) |
+| Vue            | 3.2                                      |
+| Deployment     | Deployer (`deploy.php`)                  |
 
 ## Build Commands
 
 **Frontend** – run from `assets/`:
+
 ```bash
 npm run build          # Full production build (CSS + JS)
 npm run css-build      # Tailwind CSS only
@@ -25,6 +26,7 @@ npm run js-dev         # Watch JS
 ```
 
 **Backend** – run from project root:
+
 ```bash
 composer install
 vendor/bin/contao-setup   # Run after composer install/update
@@ -93,7 +95,7 @@ dep deploy prod    # Deploy to steelers.de (keeps 5 releases)
 dep deploy dev     # Deploy to dev.steelers.de (keeps 3 releases)
 ```
 
-Only these paths are uploaded per release: `config/`, `contao/`, `files/steelers/`, `files/js/`, `files/css/`, `templates/`, `src/`, `composer.json/lock`.  
+Only these paths are uploaded per release: `config/`, `contao/`, `files/steelers/`, `files/gameday/`, `files/js/`, `files/css/`, `templates/`, `src/`, `composer.json/lock`.  
 OPcache is cleared automatically via Cachetool after each deployment.
 
 ## External Integrations
@@ -111,7 +113,6 @@ OPcache is cleared automatically via Cachetool after each deployment.
 
 ## Theming
 
-
 ### Contao Twig Template Structure (short)
 
 - Base folder: `/templates`
@@ -121,63 +122,76 @@ OPcache is cleared automatically via Cachetool after each deployment.
   - `<type>/<element>.html.twig`
 
 #### Variants
+
 - Stored in subfolder:
   - `/templates/content_element/text/highlight.html.twig`
 - Folder = base element, file = variant name
 - Selectable in backend
 
 #### Themes
+
 - Theme override:
   - `/templates/<theme>/content_element/text.html.twig`
 - Same structure as global
 
 #### Resolution
-1. Theme template  
-2. Global template  
+
+1. Theme template
+2. Global template
 3. Core fallback
 
 ## Contao Content Elements (short)
 
 ### Text
+
 - text, headline, list, table, html, code, description_list
 
 ### Link
+
 - hyperlink, toplink
 
 ### File
+
 - download, downloads
 
 ### Media
+
 - image, gallery, video_audio, vimeo, youtube
 
 ### Misc (nested)
+
 - accordion, element_group, content_slider
 
 ### Include
+
 - article, content_element, form, module, comments, custom_template, article_teaser
 
 ### Legacy
+
 - wrapper_start, wrapper_stop, separator
 
 ## Notes
+
 - Each element maps to: `/templates/content_element/<name>.html.twig`
 - Variants: `/templates/content_element/<name>/<variant>.html.twig`
 
 ## Contao Navigation Modules (short)
 
 ### Modules
-- navigation        → hierarchical menu from page tree
+
+- navigation → hierarchical menu from page tree
 - custom_navigation → manual page selection (no hierarchy)
-- breadcrumb        → current page path
-- quick_navigation  → dropdown to jump to pages (tree-based)
-- quick_link        → dropdown with manual page selection
-- book_navigation   → prev / next / up navigation
+- breadcrumb → current page path
+- quick_navigation → dropdown to jump to pages (tree-based)
+- quick_link → dropdown with manual page selection
+- book_navigation → prev / next / up navigation
 
 ---
 
 ## Key Fields (common patterns)
 
 ### navigation
+
 - start level
 - stop level
 - hard limit
@@ -187,16 +201,19 @@ OPcache is cleared automatically via Cachetool after each deployment.
 - module template (`mod_navigation`)
 
 ### custom_navigation
+
 - selected pages
 - show protected
 - navigation template
 - module template (`mod_customnav`)
 
 ### breadcrumb
+
 - show hidden
 - module template (`mod_breadcrumb`)
 
 ### quick_navigation
+
 - label
 - start/stop level
 - hard limit
@@ -204,11 +221,13 @@ OPcache is cleared automatically via Cachetool after each deployment.
 - module template (`mod_quicknav`)
 
 ### quick_link
+
 - selected pages
 - label
 - module template (`mod_quicklink`)
 
 ### book_navigation
+
 - reference page
 - show hidden / protected
 - module template (`mod_booknav`)
@@ -217,23 +236,26 @@ OPcache is cleared automatically via Cachetool after each deployment.
 
 ## Template Structure
 
-```/templates/<theme>/mod_<module>.html.twig```
+`/templates/<theme>/mod_<module>.html.twig`
 
 ## Navigation Templates (Important)
 
 Contao navigation rendering is split into 2 templates and both must stay CMS-driven:
 
 1. Wrapper template: `/templates/<theme>/mod_navigation.html.twig`
+
 - Responsibility: outer `<nav>`, skip links, wrapper classes/attributes, placement of `{{ items|raw }}`.
 - Data comes from Contao module context (`class`, `cssID`, `style`, `request`, `skipId`, `skipNavigation`, `ariaLabel`, `items`).
 - Do not hardcode navigation URLs in wrapper chrome. If a logo/home link is needed, resolve it dynamically (e.g. insert tags or module data).
 
 2. Item template: `/templates/<theme>/nav_default.html.twig`
+
 - Responsibility: recursive list markup for each page item.
 - Use Contao item fields exactly (`item.href`, `item.link`, `item.class`, `item.isActive`, `item.subitems`, `item.target`, `item.rel`, `item.accesskey`).
 - Keep recursive output via `{{ item.subitems|default|raw }}` so submenu trees render correctly.
 
 Reference behavior in Contao core:
+
 - `contao/core-bundle/contao/templates/twig/mod_navigation.html.twig`
 - `contao/core-bundle/contao/templates/twig/nav_default.html.twig`
 
@@ -262,8 +284,8 @@ footer_bottom                               # row 3: copyright, legal links, soc
   `AbstractFooterElementController` (MCW row parsing + insert-tag/URL resolution).
 - Templates live in `templates/content_element/`, **not** in `templates/business/`. A template
   under a theme folder only resolves when a theme context is active — the backend renders
-  content elements without one and throws *"Could neither find template … nor the legacy
-  fallback template …"*. Theme folders are only safe for templates that are never rendered
+  content elements without one and throws _"Could neither find template … nor the legacy
+  fallback template …"_. Theme folders are only safe for templates that are never rendered
   in the backend.
 - Fields and palettes: `contao/dca/tl_content.php`, labels in `contao/languages/de/tl_content.php`
   (element category `business_footer`).
@@ -281,6 +303,7 @@ footer_bottom                               # row 3: copyright, legal links, soc
 Alle drei stammen aus `services.html` des SecureVest-Themes.
 
 **Logo-Slider** (Frontend-Modul `partner_slider_module`)
+
 - `src/Controller/FrontendModule/PartnerSliderModule.php`, Template
   `templates/business/frontend_module/partner_slider_module.html.twig`.
 - Zeigt nur Partner mit hinterlegtem Logo. Die Laufanimation kommt aus
@@ -291,12 +314,14 @@ Alle drei stammen aus `services.html` des SecureVest-Themes.
 - Palette/Felder: `contao/dca/tl_module.php`, Labels in `contao/languages/de/modules.php`.
 
 **FAQ** (Contao-FAQ-Bundle)
+
 - Kein eigenes Modul: das Kernmodul „FAQ-Seite“ (`faqpage`) bekommt unter
-  *Template* `mod_faqpage_business` zugewiesen → `templates/mod_faqpage_business.html.twig`.
+  _Template_ `mod_faqpage_business` zugewiesen → `templates/mod_faqpage_business.html.twig`.
 - Die Modul-Überschrift bildet den Abschnittstitel. Sind mehrere FAQ-Kategorien gewählt,
   wird deren `headline` als Zwischentitel ausgegeben.
 
 **Preisliste** (Inhaltselement `business_pricing`, Kategorie `business_elements`)
+
 - `src/Controller/ContentElement/BusinessPricingController.php`, Template
   `templates/content_element/business_pricing.html.twig` (global, **nicht** im Theme-Ordner –
   siehe Hinweis bei den Footer-Elementen).
@@ -307,6 +332,7 @@ Alle drei stammen aus `services.html` des SecureVest-Themes.
   (`mod_article_business_container`).
 
 **Zeitstrahl** (Inhaltselement `business_timeline`, aus `about-us.html`)
+
 - `src/Controller/ContentElement/BusinessTimelineController.php`, Template
   `templates/content_element/business_timeline.html.twig`.
 - Das Theme-Markup ist auf **genau vier Eintraege pro Block** ausgelegt: Desktop vier Spalten
@@ -319,6 +345,7 @@ Alle drei stammen aus `services.html` des SecureVest-Themes.
 - Kein eigener `<section>`/`.container` – gehoert in einen Container-Artikel.
 
 **Team** (Inhaltselement `business_team`, aus `about-us.html`)
+
 - `src/Controller/ContentElement/BusinessTeamController.php`, Template
   `templates/content_element/business_team.html.twig`.
 - **Bringt als einziges Business-Inhaltselement seinen eigenen `<section>` mit**, weil der
@@ -351,7 +378,7 @@ noch ein Artikel angelegt werden.
 
 Einrichtung (einmalig): eine ganz normale Seite anlegen (z. B. `/danke`), darin einen Artikel
 und an der gewünschten Stelle das Frontend-Modul **„Formular-Bestätigung“** einbinden.
-Drumherum ist der Artikel frei gestaltbar. Pro Formular: *Weiterleitungsseite* auf diese Seite
+Drumherum ist der Artikel frei gestaltbar. Pro Formular: _Weiterleitungsseite_ auf diese Seite
 setzen und den Bestätigungstext füllen. Ein eigener Seitentyp ist nicht nötig.
 
 Ablauf:
@@ -387,16 +414,16 @@ und die Seite zeigt den Text nicht mehr an.
 
 ## Sponsor-Events (ein Formular für mehrere Events)
 
-Ein Sponsor-Event (`tl_sponsors_event`, Backend-Modul *Sponsor Events*) verweist auf ein
+Ein Sponsor-Event (`tl_sponsors_event`, Backend-Modul _Sponsor Events_) verweist auf ein
 Contao-Formular und bekommt beim Speichern einen Zugriffslink
 `…/<seite>?token=<access_token>`. Mehrere Events dürfen dasselbe Formular **und** dieselbe
 Notification-Center-Nachricht nutzen; die eventspezifischen Texte stehen deshalb am Event:
 
-| Feld | Wofür |
-|------|-------|
-| `confirmationText` | Text der Bestätigungsseite (TinyMCE) |
-| `notificationSubject` | Betreff der E-Mail-Benachrichtigung |
-| `notificationText` | Text der E-Mail-Benachrichtigung (nur Rohtext) |
+| Feld                  | Wofür                                          |
+| --------------------- | ---------------------------------------------- |
+| `confirmationText`    | Text der Bestätigungsseite (TinyMCE)           |
+| `notificationSubject` | Betreff der E-Mail-Benachrichtigung            |
+| `notificationText`    | Text der E-Mail-Benachrichtigung (nur Rohtext) |
 
 Welches Event gemeint ist, steht ausschließlich im URL-Parameter `token`. Contao-Formulare
 senden per POST an die aktuelle URL, der Parameter ist beim Absenden also noch vorhanden –
@@ -405,7 +432,7 @@ beiden Ersetzungswegen genutzt.
 
 **Bereiche (Sponsoren / Kids-Club)** – Kids-Club-Events laufen über dieselbe Tabelle,
 dasselbe Modul und dieselben Tokens/Insert-Tags (`sponsor_event_*`); das Backend-Modul heißt
-*Sponsoren & Kids-Club Events*. Einziger Unterschied ist `tl_sponsors_event.area`
+_Sponsoren & Kids-Club Events_. Einziger Unterschied ist `tl_sponsors_event.area`
 (`sponsors`/`kidsclub`): Es bestimmt den Kalender (`SponsorsEventDca::CALENDARS`) und damit
 über dessen `jumpTo` die Zielseite des Zugriffslinks.
 
@@ -415,13 +442,13 @@ Einrichtung Kids-Club:
 2. Contao-Formular mit dem Namen des Kindes anlegen. Die Mitgliedschaft im Kids-Club wird
    **nicht** geprüft, Eltern- und Geburtsdaten liegen aus der Kids-Club-Anmeldung vor.
    Kein Feldname darf `begleitperson` enthalten, dann zählt jede Anmeldung einen Platz.
-3. Seite mit dem Modul *Sponsor-Event Formular* anlegen.
-4. Ein Event mit Bereich *Kids-Club* speichern (legt den Kalender *Kids-Club Events* an),
+3. Seite mit dem Modul _Sponsor-Event Formular_ anlegen.
+4. Ein Event mit Bereich _Kids-Club_ speichern (legt den Kalender _Kids-Club Events_ an),
    im Kalender die Seite als Weiterleitungsseite eintragen und den Zugriffslink neu laden.
 
 **Bestätigungsseite** – nutzt unverändert die dynamische Bestätigungsseite (siehe oben).
 `App\InsertTag\SponsorsEventInsertTag` stellt Insert-Tags bereit, die in
-*Formular → Bestätigungstext* (`tl_form.confirmation`) eingesetzt werden:
+_Formular → Bestätigungstext_ (`tl_form.confirmation`) eingesetzt werden:
 
 - `{{sponsor_event_confirmation}}` – der Text aus dem Event (HTML)
 - `{{sponsor_event_title}}`, `{{sponsor_event_date}}`, `{{sponsor_event_time}}`
@@ -449,17 +476,17 @@ Formulare. Beschreibungen für die Vorschlagsliste liegen in
 
 Die drei Spalten legt `App\Migration\SponsorsEventTextsMigration` an, damit sie sich mit
 `contao:migrate --migrations-only` ausrollen lassen – der Schema-Abgleich ist auf diesem
-Datenbestand nicht benutzbar (siehe *Lokale Docker-Umgebung*).
+Datenbestand nicht benutzbar (siehe _Lokale Docker-Umgebung_).
 
 **Teilnehmerbegrenzung (optional)** – die Checkbox `limitParticipants` schaltet eine
 Subpalette frei:
 
-| Feld | Wofür |
-|------|-------|
-| `maxParticipants` | Anzahl der Plätze (`minval` 1) |
-| `participantCount` | belegte Plätze, im Backend korrigierbar |
-| `showParticipantCount` | „5 von 40 Plätzen belegt“ über dem Formular anzeigen |
-| `bookedOutText` | Hinweis statt des Formulars; leer → Fallback im Modul |
+| Feld                   | Wofür                                                 |
+| ---------------------- | ----------------------------------------------------- |
+| `maxParticipants`      | Anzahl der Plätze (`minval` 1)                        |
+| `participantCount`     | belegte Plätze, im Backend korrigierbar               |
+| `showParticipantCount` | „5 von 40 Plätzen belegt“ über dem Formular anzeigen  |
+| `bookedOutText`        | Hinweis statt des Formulars; leer → Fallback im Modul |
 
 `App\EventListener\SponsorsEventParticipantListener` (`processFormData`) zählt
 `participantCount` bei jeder Anmeldung atomar hoch (`SET participantCount =
@@ -527,10 +554,10 @@ Fallstricke:
 ## Auktionen (Trikot- und Charityauktion)
 
 Fans bieten über normale Contao-Formulare („Trikotauktion“, „Charityauktion“) mit
-*Eingaben speichern* → Zieltabelle **`steelers_auktion`**. Die Formularfelder heißen deshalb
+_Eingaben speichern_ → Zieltabelle **`steelers_auktion`**. Die Formularfelder heißen deshalb
 exakt wie die Spalten (`player`, `gebot`, `vorname`, …). Die Tabelle hat trotz fehlendem
 `tl_`-Präfix ein DCA (`contao/dca/steelers_auktion.php`) und ist im Backend unter
-*Inhalte → Auktionsgebote* sichtbar (nur ansehen, korrigieren, löschen – z. B. alte Gebote
+_Inhalte → Auktionsgebote_ sichtbar (nur ansehen, korrigieren, löschen – z. B. alte Gebote
 vor einer neuen Auktion).
 
 - **Gebot**: Spalte `DECIMAL(10,2)`, Formularfeld mit Eingabeprüfung **„Betrag“**
@@ -565,12 +592,12 @@ ein. Der frühere Weg – POST auf die Flow-URL (`flow.cleverreach.com/fl/…/co
 abgelöst: CleverReach beantwortete ihn mit 302, verschickte aber keine Bestätigungsmail
 (vermutlich Bot-Filter für Server-Anfragen), und die Antwort ließ keinen Rückschluss zu.
 
-Geschaltet wird das über zwei Felder am Formular (Legende *CleverReach*):
+Geschaltet wird das über zwei Felder am Formular (Legende _CleverReach_):
 
-| Feld | Wofür |
-|------|-------|
-| `tl_form.cleverreachGroupId` | ID der Empfängerliste, in die eingetragen wird |
-| `tl_form.cleverreachFormId` | ID des CleverReach-Formulars dieser Gruppe, über das die Double-Opt-In-Mail rausgeht |
+| Feld                         | Wofür                                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| `tl_form.cleverreachGroupId` | ID der Empfängerliste, in die eingetragen wird                                       |
+| `tl_form.cleverreachFormId`  | ID des CleverReach-Formulars dieser Gruppe, über das die Double-Opt-In-Mail rausgeht |
 
 Ist eines von beiden leer, tut der Listener nichts – ein weiteres Newsletter-Formular braucht
 deshalb keinen Code, nur den Backend-Eintrag. Die Spalten legt `App\Migration\CleverReachFormMigration`
@@ -582,7 +609,7 @@ Formular-IDs liefert `GET /v3/groups/{id}/forms`.
 startet der Container nicht und die ganze Seite ist weg. Ein leerer Wert ist erlaubt; die
 Newsletter-Formulare zeigen dann den Formularfehler.
 
-**SDK** – `cleverreach/php-sdk` (v1.1, PSR-18). Es kennt nur Gruppen und Empfänger *lesen*; alle
+**SDK** – `cleverreach/php-sdk` (v1.1, PSR-18). Es kennt nur Gruppen und Empfänger _lesen_; alle
 Schreibaufrufe gehen deshalb über `CleverReachClient::request()`. Der Client ist in
 `config/services.yml` verdrahtet: Symfonys `Psr18Client` mit 8 s Timeout je Anfrage und
 `nyholm/psr7` als PSR-17-Fabrik.
@@ -614,7 +641,7 @@ damit niemand über eine fremde Adresse Werte überschreiben kann.
 
 **Warum `prepareFormData` und nicht `processFormData`** – scheitert die Übergabe, soll das
 Formular einen Fehler anzeigen. `prepareFormData` läuft nach der Validierung, aber noch vor
-Session, E-Mail-Versand, *Eingaben speichern* und Weiterleitung, und Contao prüft direkt dahinter
+Session, E-Mail-Versand, _Eingaben speichern_ und Weiterleitung, und Contao prüft direkt dahinter
 `Form::hasErrors()` und bricht ab (`Form::processFormData()`, "see #6611"). Ein `Form::addError()`
 im Listener wird damit zum echten Formularfehler: der Besucher bleibt mit seinen Eingaben auf dem
 Formular stehen, es wird nichts gespeichert, keine Mail verschickt und nicht auf die
@@ -666,7 +693,6 @@ verlangt PHP 8.4; mit einem älteren PHP lässt sich ein PHPUnit 12 mit dem Proj
   `contao:filesync files/business`. Zum Wiederherstellen von `tl_files` reicht der Dump unter
   `dev-docker/db/dumps/` – nur den `tl_files`-Abschnitt einspielen.
 
-
 ## Frontend-Login über Auth0
 
 Mitglieder melden sich im Frontend über Auth0 an (Tenant `bietigheim-steelers.eu.auth0.com`),
@@ -711,7 +737,7 @@ der Absende-Weg (POST, Hooks, E-Mail, Leads) ändert sich nicht. **Alles Formula
 Backend**, im Code gibt es keine Feldnamen, Texte oder Profile. Anleitung für die Redaktion:
 `docs/formulare-schrittassistent.md`.
 
-- **Aktivieren:** am Formular (*Formulare → Template*, `tl_form.customTpl`, **nicht** am
+- **Aktivieren:** am Formular (_Formulare → Template_, `tl_form.customTpl`, **nicht** am
   Inhaltselement) `form_wrapper_steps` wählen. Der Wrapper bindet
   `templates/custom/form_steps.html.twig` ein (Skript + CSS inline, kein Build nötig).
 - **Schritte** = Fieldsets (`fieldsetStart`). Bezeichnung = Überschrift, Feld `sfStepLead` =
@@ -720,7 +746,7 @@ Backend**, im Code gibt es keine Feldnamen, Texte oder Profile. Anleitung für d
   Absenden-Knopf wandern in den letzten Schritt. Ohne Fieldset gibt es einen einzigen Schritt.
 - **Felder an `tl_form_field`** (Spalten: `App\Migration\FormStepsMigration`):
   `sfMsgRequired`, `sfMsgInvalid`, `sfSumGroup`/`sfSumMin`/`sfSumUnit`/`sfSumMessage`, `sfStepLead`.
-  Dazu die Contao-Bordmittel: Pflichtfeld, `minval`/`maxval`, Eingabeprüfung (inkl. *custom* mit
+  Dazu die Contao-Bordmittel: Pflichtfeld, `minval`/`maxval`, Eingabeprüfung (inkl. _custom_ mit
   `customRgxp`), Standardwert, Autocomplete.
 - **Server:** `App\EventListener\FormStepsRulesListener` reicht die Backend-Werte als
   `data-sf-*`-Attribute ans Eingabefeld (`loadFormField`), setzt dieselben Meldungen
@@ -757,7 +783,7 @@ Ablauf:
    `sent_to`, `sent_by`, `sent_count`. Eine versendete Rechnung zeigt einen deutlichen Hinweis mit
    Zeitpunkt, bleibt änderbar (`modified_after_sent` vermerkt spätere Änderungen) und kann erneut
    gesendet werden – mit der gleichen Nummer.
-4. Die Liste steht im Backend unter *Inhalte → Gruppenrechnungen* (`tl_invoice`). Rechnungen mit Nummer
+4. Die Liste steht im Backend unter _Inhalte → Gruppenrechnungen_ (`tl_invoice`). Rechnungen mit Nummer
    lassen sich nicht löschen, damit der Nummernkreis keine Lücken bekommt.
 
 Wichtig:
@@ -782,6 +808,91 @@ Wichtig:
   `tl_invoice_counter` an), `composer install` (mPDF, FPDI), Briefpapier hochladen.
 - Tests: `tests/Invoice/InvoiceCalculatorTest.php`.
 
+## Spieltagsmagazin (`/gameday`)
+
+Digitales Magazin zum Heimspiel (Plan: `docs/spieltagsmagazin.md`). Zusammengestellt wird im
+Backend unter _Inhalte → Spieltagsmagazin_; das Layout steckt im Code.
+
+**Redaktion**
+
+1. Ausgabe anlegen (Nummer, Spiel) – oder die letzte **kopieren**: Seiten und Bilder kommen mit,
+   Adresse und Veröffentlichung nicht.
+2. Symbol _Bilder, Vorschau & Veröffentlichen_ (`/contao/spieltagsmagazin/{id}`) öffnet den
+   **Editor**: Seiten anlegen, Typ wechseln, sortieren, ausblenden, löschen, Texte und Zeilen
+   bearbeiten, Liga-Import, Bilder, Spiel und Ausgabennummer. Gespeichert wird automatisch, die
+   Vorschau läuft mit (Klick auf eine Seite wählt sie).
+3. _Generieren & veröffentlichen_.
+
+Der Editor (`App\Gameday\GamedayEditor`, Aktionen über `POST …/{id}/aktion`) baut seine Formulare
+aus den Subpaletten von `contao/dca/tl_gameday_page.php` – neue Felder und Typen erscheinen von
+selbst; unterstützt sind `text`, `textarea`, `select`, Datum und `multiColumnWizard` mit Text- und
+Auswahlspalten. Änderungen im Editor erzeugen **keine Contao-Versionen**; gelöschte Seiten stehen
+unter _System → Wiederherstellen_. Die Contao-Eingabemasken funktionieren weiterhin (dort auch die
+Adresse der Ausgabe und Bilder aus der Dateiverwaltung).
+
+Öffentlich ist immer nur der **zuletzt generierte Stand** (`tl_gameday_issue.snapshot`) unter
+`/gameday/<alias>`; `/gameday` zeigt die veröffentlichte Ausgabe mit dem spätesten Spieltermin.
+
+**Bilder ohne Dateiverwaltung** – wie bei den Grafiken in `steelers-tools` wird die Datei lokal
+gewählt und im Browser zugeschnitten; hochgeladen wird nur der Ausschnitt (1,5-fache
+Canvas-Größe). Er landet in `public/gameday-media/<Ausgabe>/` (Deployer-`shared_dirs`), der Pfad in
+`tl_gameday_page.media` (Slot → Pfad). Dateien werden nie überschrieben oder gelöscht, weil
+veröffentlichte Stände und kopierte Ausgaben darauf verweisen. Optional lässt sich in der
+Eingabemaske stattdessen eine Datei aus der Contao-Dateiverwaltung wählen; der direkte Upload hat
+Vorrang. Slots und Formate: `App\Gameday\MediaSlots`.
+
+**Aufbau**
+
+- **Design = Social-Media-Grafiken** (`steelers-tools`, Saison 26/27): dunkles Grün `#122418` mit
+  Flammenmuster, Steelers-Grün `#008d36`, Grau `#d9d9d9`; **Gegnerseiten blau** (`#009cde`, wie die
+  Auswärts-Grafiken). Schlagzeile in PP Right Grotesk Tall, darüber in Schreibschrift (Shatter
+  Brush) ein Stück in die Buchstaben geschoben – die Schreibschrift ist die _Dachzeile_
+  (`pageKicker`); fehlt sie, setzt das Seitentemplate einen Standard (`{% set kicker = … %}`).
+  Titelseite: Überschrift immer **eine Zeile** über die volle Breite (höchstens 20 Zeichen; die
+  Schriftgröße berechnet `CoverHeadline` aus den Zeichenbreiten der Schrift), darunter nur die
+  Logos mit "Vs" und mittig das Datum mit Uhrzeit.
+- Assets liegen in `files/gameday/` (mit `.public`, per `deploy.php` hochgeladen, **nicht** unter
+  `files/steelers/`, das ein geteiltes Verzeichnis ist): `fonts/*.woff` (auf Latin gekürzt),
+  `img/bg-dark*.webp` (Textur), `img/flames-*.webp` (Flammenband, transparent), Logos. Hintergründe
+  und Flammen sind aus den Story-Vorlagen von `steelers-tools` abgeleitet (`stories/home|away/
+tor-steelers.png`, unterer Rand von `stand-erstes-drittel.png` / `sieg-steelers.png`); ein neues
+  Saison-Artwork wird auf demselben Weg ersetzt. Nach dem ersten Deploy einmal prüfen, dass
+  `public/files/gameday` als Symlink existiert (`contao:symlinks`).
+- **Schriftlizenzen:** PP Right Grotesk liefert die Website schon aus; **Shatter Brush** ist in den
+  Social-Media-Grafiken im Einsatz, die Datei trägt aber nur "All rights reserved" – ob eine
+  Web-Einbettung lizenziert ist, ist nicht geklärt.
+- Jede Seite ist ein fester Canvas **720 × 1280 px**, skaliert über `--gd-scale`. Seitentemplates
+  haben deshalb keine Breakpoints. Rahmen: `templates/gameday/_page_frame.html.twig`, je Typ
+  `templates/gameday/page/<typ>.html.twig`.
+- Neuer Seitentyp: `MediaSlots::PAGE_TYPES`, Subpalette in `contao/dca/tl_gameday_page.php`
+  (neue Spalten per Migration), Label, Template; Datenlogik optional als
+  `App\Gameday\GamedayPageType` in `src/Gameday/PageType/` (wird automatisch gefunden).
+- Styles: `assets/css/gameday.css` → `files/css/gameday.css`; Script `assets/js/gameday.js`
+  (`page-flip@2.0.7`, seit 2021 ungepflegt, deshalb fest gepinnt) → `files/js/gameday.js`.
+  Beides baut `npm run build`.
+- Die öffentlichen Routen haben bewusst **kein `_scope`** (keine Contao-Seite): nicht in Navigation,
+  Suche und Sitemap; Titel und Open-Graph-Tags setzt `templates/gameday/viewer.html.twig`.
+  Antwort ist 5 Minuten öffentlich cachebar.
+
+**Daten**
+
+- Steelers-Daten kommen live aus den importierten Tabellen und werden beim Generieren eingefroren.
+- _Daten vom Liga-Import holen_ (Kader/Topscorer) schreibt die Zeilen in die Seite und setzt die
+  Checkbox zurück; danach sind sie von Hand änderbar. Gefüllte Zeilen gehen der Automatik vor.
+- **DEL2:** `roster.json/{Runde}/{Team}` und `playerstats.json/{Runde}/{Team}` antworten mit unserem
+  Schlüssel für fremde Teams mit **403**. `HolemaProvider` nutzt deshalb das ligaweite
+  `playerstats.json/{Runde}`. DEL (`league-team-stats/{Jahr}/{Liga}/{Team-ID}.json`) wurde gegen die
+  Live-API geprüft, Oberliga (`GetTeamDetails`) nur gegen Testdaten.
+- Bilanz und Spielplan kennen nur importierte Spiele (nur Steelers); die Bilanzzahlen sind
+  überschreibbar, der Spielplan hat freie Zusatzzeilen.
+- Gegnerspieler haben keine Fotos; bei Topscorern lässt sich je Spieler eines hochladen (hängt am
+  Namen).
+- Bilder aus der Dateiverwaltung liegen im Snapshot als `assets/images/`-Adressen: nach
+  _Systemwartung → Bildcache leeren_ die Ausgaben neu generieren. Direkt hochgeladene Bilder sind
+  davon nicht betroffen.
+
+**Ausrollen:** `contao:migrate --migrations-only` (`GamedayMigration`). Tests: `tests/Gameday/`.
+
 ## Formular-Kategorien
 
 Die Formularliste im Backend ist nach `tl_form.category` gruppiert (statt nach Anfangsbuchstabe).
@@ -791,6 +902,6 @@ entsteht durch Eintippen, es gibt keine feste Liste. Titel enthalten nur noch �
 - DCA: `contao/dca/tl_form.php` (Sortierung `category, title`, `label.group_callback`),
   Callbacks in `App\Dca\FormCategoryDca` (leere Kategorie → Gruppe „Ohne Kategorie“).
 - `App\Migration\FormCategoryMigration` legt die Spalte an und teilt Titel mit mindestens zwei
-  Trennern (` - `/` – `) in Kategorie und Rest; Titel mit nur einem Trenner und der Alias bleiben unverändert.
+  Trennern (`-`/`–`) in Kategorie und Rest; Titel mit nur einem Trenner und der Alias bleiben unverändert.
 - Ausrollen: `contao:migrate --migrations-only`. Nicht in der Vorschau geprüft: ob `datalist` im
   Textfeld die Vorschläge anzeigt und ob die Gruppenüberschriften die Kategorie zeigen – lokal ansehen.

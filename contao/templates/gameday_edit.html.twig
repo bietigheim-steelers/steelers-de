@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Spieltagsmagazin – {{ issue.title }}</title>
+  <style>
+    :root { --green: #046a38; --red: #b71c1c; --amber: #8a5300; --line: #d4d7dc; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: #f3f4f6; color: #1c1f23; display: flex; flex-direction: column; }
+    header { background: var(--green); color: #fff; padding: 8px 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    header a { color: #fff; }
+    header h1 { font-size: 16px; margin: 0; flex: 1; min-width: 200px; }
+    header button { background: #fff; color: var(--green); font-weight: 700; border-color: #fff; }
+    #status { font-size: 12px; opacity: .85; min-width: 90px; text-align: right; }
+    #status.error { background: var(--red); opacity: 1; padding: 2px 8px; border-radius: 4px; }
+    .banner { padding: 8px 16px; font-weight: 600; }
+    .banner.ok { background: #e6f4ea; color: #1e5e32; }
+    .banner.error { background: #fdecea; color: var(--red); }
+    main { flex: 1; min-height: 0; display: grid; grid-template-columns: 270px minmax(340px, 1fr) minmax(300px, 420px); gap: 12px; padding: 12px; }
+    main > div { min-height: 0; overflow: auto; }
+    @media (max-width: 1100px) {
+      html, body { height: auto; }
+      main { grid-template-columns: 1fr; }
+      main > div { overflow: visible; }
+      iframe { height: 70vh; }
+    }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; }
+    .card h2 { font-size: 14px; margin: 0 0 8px; }
+    details summary { cursor: pointer; font-weight: 600; }
+    button, select, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border-radius: 4px; padding: 5px 10px; border: 1px solid #8d939b; background: #fff; }
+    button.primary { background: var(--green); color: #fff; border-color: var(--green); font-weight: 600; }
+    button.danger { color: var(--red); border-color: var(--red); }
+    button:disabled { opacity: .4; cursor: default; }
+    input[type=text], input[type=date], input[type=number], select, textarea { width: 100%; padding: 5px 7px; border: 1px solid #b8bdc4; border-radius: 4px; background: #fff; }
+    textarea { resize: vertical; min-height: 140px; }
+    label { display: block; font-weight: 600; margin: 12px 0 3px; }
+    label.check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .hint { color: #666; font-size: 12px; margin: 3px 0 0; }
+    .url { word-break: break-all; }
+    .warnings { margin: 8px 0 0; padding: 6px 10px 6px 24px; background: #fff3cd; border: 1px solid #e0a800; border-radius: 4px; color: var(--amber); font-size: 13px; }
+
+    #list { list-style: none; margin: 0; padding: 0; }
+    #list li { display: flex; align-items: center; gap: 2px; border-radius: 4px; }
+    #list li.current { background: #e6f4ea; box-shadow: inset 3px 0 0 var(--green); }
+    #list li.off .title { opacity: .45; text-decoration: line-through; }
+    #list .title { flex: 1; min-width: 0; border: 0; background: none; text-align: left; padding: 6px 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #list .move { border: 0; background: none; padding: 4px 6px; }
+    .add { display: flex; gap: 6px; margin-top: 10px; }
+
+    .rows { border: 1px solid var(--line); border-radius: 4px; padding: 6px; background: #fafbfc; }
+    .row { display: flex; gap: 4px; margin-bottom: 4px; align-items: center; }
+    .row > * { min-width: 0; }
+    .row.head span { font-size: 11px; color: #666; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .row button, .row .tools { flex: none; }
+    .row .tools { display: flex; width: 66px; justify-content: flex-end; }
+    .row .tools button { border: 0; background: none; padding: 4px 6px; }
+
+    .slots { display: flex; flex-wrap: wrap; gap: 10px; }
+    .slot { width: 96px; font-size: 12px; text-align: center; }
+    .drop { display: flex; width: 96px; height: 96px; align-items: center; justify-content: center; border: 1px dashed #8d939b; background: #f7f8f9; padding: 0; overflow: hidden; }
+    .drop img { max-width: 100%; max-height: 100%; }
+    .drop.over { border-color: var(--green); background: #e6f4ea; }
+    .slot span { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .slot .remove { border: 0; background: none; color: var(--red); padding: 0; font-size: 12px; text-decoration: underline; }
+
+    iframe { width: 100%; height: 100%; min-height: 480px; border: 1px solid var(--line); border-radius: 6px; background: #02150c; }
+    dialog { border: 0; border-radius: 8px; padding: 16px; width: min(560px, 96vw); }
+    dialog::backdrop { background: rgb(0 0 0 / .6); }
+    .stage { display: flex; justify-content: center; }
+    canvas { max-width: 100%; max-height: 62vh; touch-action: none; cursor: move; background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 20px 20px; border: 1px solid var(--line); }
+    input[type=range] { width: 100%; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="heading">Spieltagsmagazin: {{ issue.title }}</h1>
+    <span id="status" role="status"></span>
+    <form method="post" action="{{ generate_url }}" id="generate">
+      <input type="hidden" name="REQUEST_TOKEN" value="{{ request_token }}">
+      <button type="submit">Generieren &amp; veröffentlichen</button>
+    </form>
+    <a href="{{ list_url }}">← Zur Liste</a>
+  </header>
+
+  {% for flash in flashes %}
+    <div class="banner {{ flash[0] }}" role="status">{{ flash[1] }}</div>
+  {% endfor %}
+
+  <main>
+    <div>
+      <section class="card">
+        <h2>Seiten</h2>
+        <ol id="list"></ol>
+        <div class="add">
+          <select id="add-type" aria-label="Seitentyp der neuen Seite"></select>
+          <button type="button" id="add">Neue Seite</button>
+        </div>
+        <p class="hint">Eine neue Seite kommt hinter die ausgewählte.</p>
+      </section>
+
+      <section class="card">
+        <details>
+          <summary>Ausgabe &amp; Spiel</summary>
+          <label for="issue-title">Bezeichnung</label>
+          <input type="text" id="issue-title" data-issue="title" maxlength="255">
+          <label for="issue-number">Ausgabennummer</label>
+          <input type="text" id="issue-number" data-issue="issueNumber" maxlength="16">
+          <label for="issue-game">Spiel</label>
+          <select id="issue-game" data-issue="gameId"></select>
+          <p class="hint">Adresse (URL) ändern: <a href="{{ settings_url }}">Einstellungen in Contao</a></p>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>Veröffentlichung</h2>
+        {% if issue.generatedAt %}
+          <p class="hint">Zuletzt generiert am {{ issue.generatedAt|date('d.m.Y \\u\\m H:i', 'Europe/Berlin') }} Uhr{% if issue.generatedBy %} von {{ issue.generatedBy }}{% endif %}.{% if not issue.published %} <strong>Zurzeit offline.</strong>{% endif %}</p>
+        {% else %}
+          <p class="hint">Noch nicht generiert.</p>
+        {% endif %}
+        {% if public_url %}
+          <p class="url"><a href="{{ public_url }}" target="_blank" rel="noopener">{{ public_url }}</a></p>
+        {% endif %}
+        <p class="hint">Änderungen werden sofort gespeichert, öffentlich werden sie erst mit dem Generieren.</p>
+        <ul class="warnings" id="warnings" hidden></ul>
+      </section>
+    </div>
+
+    <div>
+      <section class="card" id="editor" hidden>
+        <label for="type">Seitentyp</label>
+        <select id="type"></select>
+        <label class="check"><input type="checkbox" id="published"> Seite im Magazin anzeigen</label>
+        <div id="fields"></div>
+        <div id="import" hidden>
+          <div class="actions"><button type="button" id="import-button">Daten vom Liga-Import holen</button></div>
+          <p class="hint">Überschreibt die Zeilen oben. Danach sind sie frei änderbar.</p>
+        </div>
+        <label>Bilder</label>
+        <div class="slots" id="slots"></div>
+        <p class="hint">Datei wählen oder auf das Feld ziehen, Ausschnitt festlegen. Ein Upload in die Dateiverwaltung ist nicht nötig.</p>
+        <div class="actions"><button type="button" class="danger" id="delete">Seite löschen</button></div>
+      </section>
+      <p class="card" id="empty" hidden>Noch keine Seiten. Links einen Typ wählen und „Neue Seite“ klicken.</p>
+    </div>
+
+    <div>
+      <iframe id="preview" src="{{ preview_url }}" title="Vorschau (aktueller Stand, noch nicht veröffentlicht)"></iframe>
+    </div>
+  </main>
+
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+
+  <dialog id="crop">
+    <h2 id="crop-title"></h2>
+    <div class="stage"><canvas id="canvas"></canvas></div>
+    <label class="hint" for="zoom">Zoom</label>
+    <input type="range" id="zoom" min="0" max="1000" value="0">
+    <p class="hint">Ziehen verschiebt das Bild, Mausrad oder zwei Finger zoomen.</p>
+    <p class="hint" id="small" hidden style="color: var(--amber)">Das Bild ist für diesen Ausschnitt klein und kann unscharf wirken.</p>
+    <div class="actions">
+      <button type="button" class="primary" id="apply">Übernehmen</button>
+      <button type="button" id="cover">Ausfüllen</button>
+      <button type="button" id="contain">Ganzes Bild</button>
+      <button type="button" id="cancel">Abbrechen</button>
+    </div>
+  </dialog>
+
+  <script>
+  (function () {
+    const config = {{ config|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }};
+    const schema = config.schema;
+    const $ = (id) => document.getElementById(id);
+
+    // Texte aus der Datenbank kommen ausschließlich über textContent/value ins Dokument
+    function el(tag, props = {}, children = []) {
+      const element = Object.assign(document.createElement(tag), props);
+      element.append(...children);
+      return element;
+    }
+    const options = (select, list, value) => {
+      select.replaceChildren(...list.map((o) => el('option', { value: o.value, textContent: o.label })));
+      select.value = value ?? '';
+    };
+    const typeOptions = Object.entries(schema).map(([value, s]) => ({ value, label: s.label }));
+
+    let pages = config.state.pages;
+    let current = pages[0]?.id ?? null;
+    const page = () => pages.find((p) => p.id === current);
+
+    /* --- Server ------------------------------------------------------------ */
+
+    async function post(url, fields) {
+      const body = new FormData();
+      body.append('REQUEST_TOKEN', config.token);
+      Object.entries(fields).forEach(([key, value]) => body.append(key, value));
+      const response = await fetch(url, { method: 'POST', body, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      const data = await response.json().catch(() => null);
+      // Abgelaufene Sitzung: es kommt die Anmeldeseite statt JSON
+      if (!data) throw new Error('Keine Antwort. Bitte im Contao-Backend neu anmelden und die Seite neu laden.');
+      if (!response.ok) throw new Error(data.error || 'Fehler ' + response.status);
+      return data;
+    }
+
+    const action = (name, pageId, data) => post(config.actionUrl, { do: name, page: pageId ?? 0, data: JSON.stringify(data ?? {}) });
+
+    // Alle Schreibzugriffe nacheinander, damit ein älterer Stand keinen neueren überholt
+    let queue = Promise.resolve();
+    let waiting = 0;
+    let failed = false;
+
+    function status(text, error = false) {
+      $('status').textContent = text;
+      $('status').className = error ? 'error' : '';
+    }
+
+    function enqueue(task) {
+      waiting++;
+      status('Speichert …');
+      queue = queue.then(task).then(() => { failed = false; }, (error) => {
+        failed = true;
+        status('Nicht gespeichert', true);
+        alert(error.message);
+      }).finally(() => {
+        if (--waiting === 0 && !failed) status('Gespeichert');
+      });
+      return queue;
+    }
+
+    /*
+     * Was der Server weiß (Nummern, Bilder, Warnungen), wird übernommen. Typ, Sichtbarkeit und Werte
+     * behält der Browser: sonst würde eine Antwort überschreiben, was gerade getippt wird.
+     */
+    function merge(state) {
+      const local = new Map(pages.map((p) => [p.id, p]));
+      pages = state.pages.map((server) => {
+        const mine = local.get(server.id);
+        if (!mine) return server;
+        return Object.assign(mine, { number: server.number, slots: server.slots });
+      });
+      renderList();
+      renderSlots();
+      renderWarnings(state.warnings);
+      refreshPreview(state.preview);
+    }
+
+    /* --- Speichern ---------------------------------------------------------- */
+
+    const dirty = new Set();
+    let timer = null;
+    const snapshot = (p) => ({ type: p.type, published: p.published, values: p.values });
+
+    function changed(p, delay = 700) {
+      dirty.add(p.id);
+      status('Ungespeichert');
+      clearTimeout(timer);
+      timer = setTimeout(flush, delay);
+    }
+
+    function flush() {
+      clearTimeout(timer);
+      const ids = [...dirty];
+      dirty.clear();
+      ids.forEach((id) => {
+        const p = pages.find((x) => x.id === id);
+        if (!p) return;
+        enqueue(async () => {
+          try {
+            merge(await action('save', id, snapshot(p)));
+          } catch (error) {
+            dirty.add(id);
+            throw error;
+          }
+        });
+      });
+      return queue;
+    }
+
+    window.addEventListener('beforeunload', (event) => {
+      if (dirty.size || waiting) event.preventDefault();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 's') {
+        event.preventDefault();
+        flush();
+      }
+    });
+
+    $('generate').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      await flush();
+      if (!failed && !dirty.size) event.target.submit();
+    });
+
+    /* --- Vorschau ----------------------------------------------------------- */
+
+    const preview = $('preview');
+    const previewPages = () => [...(preview.contentDocument?.querySelectorAll('.gd-page') ?? [])];
+
+    function showCurrent(smooth = true) {
+      const p = page();
+      if (!p || !p.number) return;
+      previewPages()[p.number - 1]?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    }
+
+    // Nur den Inhalt tauschen: so bleibt die Vorschau ohne Flackern an ihrer Stelle
+    function refreshPreview(html) {
+      const target = preview.contentDocument?.querySelector('[data-gd-pages]');
+      const next = target && new DOMParser().parseFromString(html, 'text/html').querySelector('[data-gd-pages]');
+      if (next) target.replaceChildren(...next.childNodes);
+    }
+
+    preview.addEventListener('load', () => {
+      showCurrent(false);
+      // Klick auf eine Seite der Vorschau wählt sie zum Bearbeiten
+      preview.contentDocument.addEventListener('click', (event) => {
+        event.preventDefault();
+        const index = previewPages().indexOf(event.target.closest('.gd-page'));
+        const hit = pages.find((p) => p.number === index + 1);
+        if (index >= 0 && hit) select(hit.id, false);
+      });
+    });
+
+    /* --- Seitenliste -------------------------------------------------------- */
+
+    function select(id, scroll = true) {
+      if (dirty.size) flush();
+      current = id;
+      renderList();
+      renderForm();
+      if (!scroll) return;
+      showCurrent();
+      // Einspaltig steht das Formular unter der Seitenliste
+      if (window.matchMedia('(max-width: 1100px)').matches) $('editor').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderList() {
+      $('list').replaceChildren(...pages.map((p, index) => {
+        const label = schema[p.type]?.label ?? 'ohne Typ';
+        const detail = p.values.pageHeadline || (p.values.gdTeam === 'opponent' && ['roster', 'topscorer'].includes(p.type) ? 'Gegner' : '');
+        const title = el('button', {
+          type: 'button', className: 'title',
+          textContent: `${p.number || '–'}  ${label}${detail ? ' · ' + detail : ''}`,
+        });
+        title.title = title.textContent;
+        title.addEventListener('click', () => select(p.id));
+        const move = (direction, text, name, disabled) => {
+          const button = el('button', { type: 'button', className: 'move', textContent: text, disabled });
+          button.setAttribute('aria-label', name);
+          button.addEventListener('click', () => {
+            flush();
+            enqueue(async () => {
+              merge(await action('move', p.id, { direction }));
+              showCurrent();
+            });
+          });
+          return button;
+        };
+        const item = el('li', {}, [title, move(-1, '↑', 'Nach oben', index === 0), move(1, '↓', 'Nach unten', index === pages.length - 1)]);
+        item.classList.toggle('current', p.id === current);
+        item.classList.toggle('off', !p.published);
+        return item;
+      }));
+    }
+
+    $('add').addEventListener('click', () => {
+      flush();
+      enqueue(async () => {
+        const state = await action('add', current, { type: $('add-type').value });
+        merge(state);
+        select(state.added);
+      });
+    });
+
+    $('delete').addEventListener('click', () => {
+      const p = page();
+      if (!confirm(`Seite „${schema[p.type]?.label ?? ''}“ löschen? Sie lässt sich in Contao unter System > Wiederherstellen zurückholen.`)) return;
+      const index = pages.indexOf(p);
+      flush();
+      enqueue(async () => {
+        merge(await action('delete', p.id));
+        select(pages[Math.min(index, pages.length - 1)]?.id ?? null, false);
+      });
+    });
+
+    /* --- Formular ----------------------------------------------------------- */
+
+    function renderForm() {
+      const p = page();
+      $('editor').hidden = !p;
+      $('empty').hidden = !!p;
+      if (!p) return;
+
+      options($('type'), schema[p.type] ? typeOptions : [{ value: '', label: '– bitte wählen –' }, ...typeOptions], schema[p.type] ? p.type : '');
+      $('published').checked = p.published;
+      $('fields').replaceChildren(...(schema[p.type]?.fields ?? []).map((field) => renderField(p, field)));
+      $('import').hidden = !schema[p.type]?.import;
+      renderSlots();
+    }
+
+    function control(definition, value, onInput) {
+      let input;
+      if (definition.type === 'textarea') {
+        input = el('textarea', { rows: 8 });
+      } else if (definition.type === 'select') {
+        input = el('select');
+        options(input, definition.options, value || definition.options[0]?.value);
+      } else {
+        input = el('input', { type: definition.type === 'date' ? 'date' : 'text' });
+      }
+      if (definition.type !== 'select') input.value = value ?? '';
+      input.addEventListener('input', () => onInput(input.value));
+      return input;
+    }
+
+    function renderField(p, field) {
+      const id = 'field-' + field.name;
+      const label = el('label', { textContent: field.label, htmlFor: id });
+      const help = field.help ? el('p', { className: 'hint', textContent: field.help }) : '';
+
+      if (field.type === 'rows') {
+        return el('div', {}, [label, renderRows(p, field), help]);
+      }
+
+      // Auswahlfelder ohne Wert zeigen die erste Option; die gilt dann auch
+      if (field.type === 'select' && !p.values[field.name]) p.values[field.name] = field.options[0]?.value ?? '';
+      const input = control(field, p.values[field.name], (value) => { p.values[field.name] = value; changed(p); });
+      input.id = id;
+      if (field.maxlength) input.maxLength = field.maxlength;
+      return el('div', {}, [label, input, help]);
+    }
+
+    function renderRows(p, field) {
+      const box = el('div', { className: 'rows' });
+      const rows = p.values[field.name] ?? (p.values[field.name] = []);
+      const cell = (node, column) => { node.style.flex = `${column.width} 1 0`; return node; };
+      const emptyRow = () => Object.fromEntries(field.columns.map((c) => [c.name, c.type === 'select' ? c.options[0]?.value ?? '' : '']));
+
+      function draw(focusLast = false) {
+        const head = el('div', { className: 'row head' }, [
+          ...field.columns.map((c) => cell(el('span', { textContent: c.label }), c)),
+          el('span', { className: 'tools' }),
+        ]);
+        const lines = rows.map((row, index) => {
+          const inputs = field.columns.map((column) => {
+            const input = cell(control(column, row[column.name], (value) => { row[column.name] = value; changed(p); }), column);
+            input.setAttribute('aria-label', `${column.label}, Zeile ${index + 1}`);
+            return input;
+          });
+          const tool = (text, name, run, disabled = false) => {
+            const button = el('button', { type: 'button', textContent: text, disabled });
+            button.setAttribute('aria-label', `${name}, Zeile ${index + 1}`);
+            button.addEventListener('click', () => { run(); draw(); changed(p); });
+            return button;
+          };
+          return el('div', { className: 'row' }, [...inputs, el('span', { className: 'tools' }, [
+            tool('↑', 'Nach oben', () => rows.splice(index - 1, 2, rows[index], rows[index - 1]), index === 0),
+            tool('✕', 'Entfernen', () => rows.splice(index, 1)),
+          ])]);
+        });
+        const add = el('button', { type: 'button', textContent: '+ Zeile' });
+        add.addEventListener('click', () => { rows.push(emptyRow()); draw(true); });
+        box.replaceChildren(...(rows.length ? [head] : []), ...lines, add);
+        if (focusLast) box.querySelectorAll('.row')[rows.length]?.querySelector('input, select')?.focus();
+      }
+
+      draw();
+      return box;
+    }
+
+    $('type').addEventListener('input', () => {
+      const p = page();
+      if (!schema[$('type').value]) return;
+      p.type = $('type').value;
+      // Die Bildplätze des alten Typs passen nicht mehr; die neuen liefert das Speichern
+      p.slots = [];
+      renderForm();
+      renderList();
+      changed(p, 0);
+    });
+
+    $('published').addEventListener('input', () => {
+      const p = page();
+      p.published = $('published').checked;
+      renderList();
+      changed(p, 0);
+    });
+
+    $('import-button').addEventListener('click', () => {
+      const p = page();
+      const filled = (schema[p.type].fields.filter((f) => f.type === 'rows')).some((f) => p.values[f.name]?.length);
+      if (filled && !confirm('Die vorhandenen Zeilen werden überschrieben. Fortfahren?')) return;
+      flush();
+      $('import-button').disabled = true;
+      enqueue(async () => {
+        const state = await action('import', p.id, snapshot(p));
+        // Hier zählt der Stand des Servers: er hat die Zeilen neu geschrieben
+        const server = state.pages.find((x) => x.id === p.id);
+        Object.assign(p.values, server.values);
+        merge(state);
+        if (current === p.id) renderForm();
+        alert(state.message);
+      }).finally(() => { $('import-button').disabled = false; });
+    });
+
+    /* --- Ausgabe ------------------------------------------------------------ */
+
+    const issueInputs = [...document.querySelectorAll('[data-issue]')];
+    const heading = () => { $('heading').textContent = 'Spieltagsmagazin: ' + (config.issue.issueNumber ? 'N° ' + config.issue.issueNumber + ' · ' : '') + config.issue.title; };
+    options($('issue-game'), [{ value: '0', label: '– kein Spiel –' }, ...config.games], config.issue.gameId);
+    issueInputs.forEach((input) => {
+      input.value = config.issue[input.dataset.issue];
+      input.addEventListener('change', () => {
+        config.issue[input.dataset.issue] = input.value;
+        flush();
+        enqueue(async () => {
+          merge(await action('issue', 0, config.issue));
+          heading();
+        });
+      });
+    });
+
+    function renderWarnings(warnings) {
+      $('warnings').replaceChildren(...warnings.map((text) => el('li', { textContent: text })));
+      $('warnings').hidden = !warnings.length;
+    }
+
+    /* --- Bilder ------------------------------------------------------------- */
+
+    const fileInput = $('file'), dialog = $('crop'), canvas = $('canvas'), ctx = canvas.getContext('2d');
+    const zoom = $('zoom'), apply = $('apply');
+    let slot = null, target = null, image = null;
+    let scale = 1, x = 0, y = 0, minScale = 1, maxScale = 1;
+
+    let slotKey = '';
+    function renderSlots() {
+      const p = page();
+      const slots = p?.slots ?? [];
+      const key = JSON.stringify([current, slots]);
+      if (key === slotKey) return;
+      slotKey = key;
+
+      $('slots').replaceChildren(...(slots.length ? slots.map((s) => {
+        const info = { ...s, page: p.id };
+        const drop = el('button', { type: 'button', className: 'drop' }, [s.url ? el('img', { src: s.url, alt: '' }) : '+ Bild']);
+        drop.setAttribute('aria-label', s.label + ' wählen');
+        drop.addEventListener('click', () => { target = info; fileInput.value = ''; fileInput.click(); });
+        drop.addEventListener('dragover', (event) => { event.preventDefault(); drop.classList.add('over'); });
+        drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+        drop.addEventListener('drop', (event) => {
+          event.preventDefault();
+          drop.classList.remove('over');
+          open(info, event.dataTransfer.files[0]);
+        });
+        const box = el('div', { className: 'slot' }, [drop, el('span', { textContent: s.label, title: s.label })]);
+        box.dataset.slot = s.key;
+        if (s.uploaded) {
+          const remove = el('button', { type: 'button', className: 'remove', textContent: 'entfernen' });
+          remove.addEventListener('click', () => sendImage(info, { remove: '1' }));
+          box.append(remove);
+        }
+        return box;
+      }) : [el('span', { className: 'hint', textContent: 'Keine Bilder.' })]));
+    }
+
+    function sendImage(info, fields) {
+      return enqueue(async () => {
+        await post(config.uploadUrl, { page: info.page, slot: info.key, ...fields });
+        merge(await action('state'));
+      });
+    }
+
+    // Ein Zoom bis zum Ausfüllen hält das Bild an den Rändern, darunter wird es zentriert gehalten.
+    function clamp() {
+      const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+      x = w >= canvas.width ? Math.min(0, Math.max(canvas.width - w, x)) : (canvas.width - w) / 2;
+      y = h >= canvas.height ? Math.min(0, Math.max(canvas.height - h, y)) : (canvas.height - h) / 2;
+    }
+
+    function draw() {
+      clamp();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(image, x, y, image.naturalWidth * scale, image.naturalHeight * scale);
+      $('small').hidden = scale <= 1.2;
+    }
+
+    const toSlider = () => { zoom.value = Math.round(1000 * Math.log(scale / minScale) / Math.log(maxScale / minScale)); };
+
+    // Zoomt so, dass der Punkt (cx, cy) des Canvas an seiner Stelle bleibt.
+    function setScale(next, cx = canvas.width / 2, cy = canvas.height / 2) {
+      next = Math.min(maxScale, Math.max(minScale, next));
+      x = cx - (cx - x) * next / scale;
+      y = cy - (cy - y) * next / scale;
+      scale = next;
+      draw();
+      toSlider();
+    }
+
+    function fit(mode) {
+      const ratios = [canvas.width / image.naturalWidth, canvas.height / image.naturalHeight];
+      scale = mode === 'cover' ? Math.max(...ratios) : Math.min(...ratios);
+      x = (canvas.width - image.naturalWidth * scale) / 2;
+      y = (canvas.height - image.naturalHeight * scale) / 2;
+      draw();
+      toSlider();
+    }
+
+    function open(info, file) {
+      if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) {
+        alert('Bitte ein JPEG-, PNG- oder WebP-Bild wählen.');
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        slot = info;
+        image = img;
+        canvas.width = Math.round(slot.width * config.scale);
+        canvas.height = Math.round(slot.height * config.scale);
+        const ratios = [canvas.width / img.naturalWidth, canvas.height / img.naturalHeight];
+        minScale = Math.min(...ratios);
+        maxScale = Math.max(...ratios) * 5;
+        $('crop-title').textContent = slot.label;
+        apply.disabled = false;
+        dialog.showModal();
+        fit('cover');
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); alert('Das Bild lässt sich nicht öffnen.'); };
+      img.src = url;
+    }
+
+    // Umrechnung von Bildschirm- in Canvas-Koordinaten
+    const point = (event) => {
+      const rect = canvas.getBoundingClientRect();
+      return { x: (event.clientX - rect.left) * canvas.width / rect.width, y: (event.clientY - rect.top) * canvas.height / rect.height };
+    };
+
+    const pointers = new Map();
+    canvas.addEventListener('pointerdown', (event) => {
+      canvas.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, point(event));
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (!pointers.has(event.pointerId)) return;
+      const before = [...pointers.values()];
+      const previous = pointers.get(event.pointerId);
+      const now = point(event);
+      pointers.set(event.pointerId, now);
+
+      if (pointers.size === 1) {
+        x += now.x - previous.x;
+        y += now.y - previous.y;
+        draw();
+      } else if (pointers.size === 2) {
+        const after = [...pointers.values()];
+        const distance = (p) => Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+        if (distance(before) > 0) {
+          setScale(scale * distance(after) / distance(before), (after[0].x + after[1].x) / 2, (after[0].y + after[1].y) / 2);
+        }
+      }
+    });
+    const release = (event) => pointers.delete(event.pointerId);
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+    canvas.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      const p = point(event);
+      setScale(scale * Math.exp(-event.deltaY * 0.0015), p.x, p.y);
+    }, { passive: false });
+    zoom.addEventListener('input', () => setScale(minScale * Math.pow(maxScale / minScale, zoom.value / 1000)));
+    $('cover').addEventListener('click', () => fit('cover'));
+    $('contain').addEventListener('click', () => fit('contain'));
+    $('cancel').addEventListener('click', () => dialog.close());
+    fileInput.addEventListener('change', () => open(target, fileInput.files[0]));
+
+    // JPEG, außer der Ausschnitt hat durchsichtige Stellen (freigestellte Fotos, "Ganzes Bild")
+    function exportType() {
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i = 3; i < data.length; i += 4) {
+        if (data[i] < 250) return 'image/webp';
+      }
+      return 'image/jpeg';
+    }
+
+    apply.addEventListener('click', () => {
+      apply.disabled = true;
+      canvas.toBlob((blob) => {
+        dialog.close();
+        flush();
+        sendImage(slot, { file: blob });
+      }, exportType(), 0.88);
+    });
+
+    /* --- Start -------------------------------------------------------------- */
+
+    options($('add-type'), typeOptions, 'text');
+    heading();
+    renderList();
+    renderForm();
+    renderWarnings(config.state.warnings);
+  })();
+  </script>
+</body>
+</html>

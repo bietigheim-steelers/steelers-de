@@ -1,0 +1,70 @@
+{# Eigenständiges Dokument des Spieltagsmagazins (keine Contao-Seite, kein Layout). #}
+{% set game = snapshot.game %}
+{% set issue = snapshot.issue %}
+{% set name = 'Gameday' ~ (issue.number ? ' N° ' ~ issue.number : '') %}
+{% set title = (game ? name ~ ': ' ~ game.home.name ~ ' – ' ~ game.away.name : name ~ (issue.title ? ': ' ~ issue.title : '')) ~ ' | Bietigheim Steelers' %}
+{% set description = game
+  ? 'Das digitale Spieltagsmagazin zum Spiel ' ~ game.home.name ~ ' gegen ' ~ game.away.name ~ ' am ' ~ game.date.long ~ ' um ' ~ game.date.time ~ ' Uhr.'
+  : 'Das digitale Spieltagsmagazin der Bietigheim Steelers.' %}
+{% set cover = null %}
+{% for page in snapshot.pages %}
+  {% if cover is null and page.type == 'cover' and page.images.image|default %}{% set cover = page.images.image %}{% endif %}
+{% endfor %}
+<!DOCTYPE html>
+<html lang="de" class="gd-{{ mode }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <meta name="theme-color" content="#02150c">
+  {% if mode == 'list' %}
+    <meta name="robots" content="noindex,nofollow">
+  {% else %}
+    <link rel="canonical" href="{{ meta.url }}">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Bietigheim Steelers">
+    <meta property="og:locale" content="de_DE">
+    <meta property="og:title" content="{{ title }}">
+    <meta property="og:description" content="{{ description }}">
+    <meta property="og:url" content="{{ meta.url }}">
+    {% if cover %}
+      <meta property="og:image" content="{{ meta.origin ~ cover }}">
+      <meta name="twitter:image" content="{{ meta.origin ~ cover }}">
+    {% endif %}
+    <meta name="twitter:card" content="{{ cover ? 'summary_large_image' : 'summary' }}">
+    <meta name="twitter:title" content="{{ title }}">
+    <meta name="twitter:description" content="{{ description }}">
+  {% endif %}
+  <link rel="icon" href="/files/steelers/icons/favicon.ico">
+  <link rel="stylesheet" href="{{ assets.css }}">
+</head>
+<body class="gd">
+  <h1 class="gd-sr">{{ title }}</h1>
+
+  <main class="gd-stage" data-gd-stage data-mode="{{ mode }}">
+    <div class="gd-pages" data-gd-pages>
+      {% for page in snapshot.pages %}
+        {% include 'gameday/page/' ~ page.type ~ '.html.twig' with {page: page, number: loop.index, issue: issue, game: game} only %}
+      {% else %}
+        <p class="gd-empty">Diese Ausgabe hat noch keine Seiten.</p>
+      {% endfor %}
+    </div>
+  </main>
+
+  {% if mode == 'book' and snapshot.pages %}
+    <nav class="gd-bar" data-gd-bar aria-label="Magazin" hidden>
+      <button type="button" data-gd-prev aria-label="Vorherige Seite">‹</button>
+      <button type="button" data-gd-overview aria-haspopup="dialog">Übersicht</button>
+      <span data-gd-counter aria-live="polite"></span>
+      <button type="button" data-gd-next aria-label="Nächste Seite">›</button>
+    </nav>
+    <div class="gd-overview" data-gd-overview-panel role="dialog" aria-modal="true" aria-label="Seitenübersicht" hidden>
+      <button type="button" class="gd-overview-close" data-gd-overview-close>Schließen</button>
+      <div class="gd-overview-grid" data-gd-overview-grid></div>
+    </div>
+  {% endif %}
+
+  <script type="module" src="{{ assets.js }}"></script>
+</body>
+</html>

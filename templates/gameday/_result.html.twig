@@ -1,0 +1,12 @@
+{# Eine Ergebniszeile; own = Team-ID der Steelers (grün = Sieg). #}
+{% set isHome = meeting.home.id == own %}
+{% set won = isHome ? meeting.homeScore > meeting.awayScore : meeting.awayScore > meeting.homeScore %}
+<li class="{{ won ? 'is-win' : 'is-loss' }}">
+  <span class="gd-date">{{ meeting.date.dayMonth }}{% if showYear %}{{ meeting.date.timestamp|date('y', 'Europe/Berlin') }}{% endif %}</span>
+  <span class="gd-home">{{ meeting.home.shortName ?: meeting.home.name }}</span>
+  {% if meeting.home.logo %}<img src="{{ meeting.home.logo }}" alt="" loading="lazy">{% else %}<i></i>{% endif %}
+  <strong>{{ meeting.homeScore }}:{{ meeting.awayScore }}</strong>
+  {% if meeting.away.logo %}<img src="{{ meeting.away.logo }}" alt="" loading="lazy">{% else %}<i></i>{% endif %}
+  <span class="gd-away">{{ meeting.away.shortName ?: meeting.away.name }}</span>
+  <small>{{ {overtime: 'n.V.', shootout: 'n.P.', awarded: 'Wert.'}[meeting.resultType] ?? '' }}</small>
+</li>

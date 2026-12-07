@@ -1,0 +1,13 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% set kicker = 'Im Rückspiegel' %}
+
+{% block default_headline %}Zahlen{% endblock %}
+
+{% block body %}
+  <ul class="gd-facts">
+    {% for row in page.data.rows|slice(0, 5) %}
+      <li><strong>{{ row.number }}</strong><p>{{ row.text }}</p></li>
+    {% endfor %}
+  </ul>
+{% endblock %}

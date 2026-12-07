@@ -21,6 +21,7 @@ $GLOBALS['TL_LANG']['MOD']['tilastot_partners'] = array('Partner', 'Partner verw
 $GLOBALS['TL_LANG']['MOD']['tilastot_camps'] = array('Porsche Camps', 'Porsche Camps verwalten.');
 $GLOBALS['TL_LANG']['MOD']['tilastot_seats'] = array('Sitzplätze', 'Sitzplätze verwalten.');
 $GLOBALS['TL_LANG']['MOD']['tilastot_season_ticket'] = array('Dauerkarten Bestellungen', 'Dauerkarten Bestellungen verwalten.');
+$GLOBALS['TL_LANG']['MOD']['gameday'] = array('Spieltagsmagazin', 'Digitales Magazin zum Heimspiel zusammenstellen und veröffentlichen.');
 
 $GLOBALS['TL_LANG']['FMD']['steelers_season_modules'] = array('🇸🇱 Steelers Saison Module 🇸🇱', 'Steelers Saison Module');
 $GLOBALS['TL_LANG']['FMD']['schedule_module'] = array('Spielplan', 'Spielplan');

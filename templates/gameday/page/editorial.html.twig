@@ -1,0 +1,17 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% set kicker = 'Liebe Fans' %}
+
+{% block default_headline %}Grußwort{% endblock %}
+
+{% block body %}
+  {% if page.images.image|default or page.data.author %}
+    <div class="gd-author">
+      {% if page.images.image|default %}<img src="{{ page.images.image }}" alt="{{ page.data.author }}" loading="lazy">{% endif %}
+      <p><strong>{{ page.data.author }}</strong><span>{{ page.data.authorRole }}</span></p>
+    </div>
+  {% endif %}
+  <div class="gd-text">
+    {% for paragraph in page.data.paragraphs %}<p>{{ paragraph|nl2br }}</p>{% endfor %}
+  </div>
+{% endblock %}

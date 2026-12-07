@@ -1,0 +1,11 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% block canvas %}
+  {% if page.images.image|default %}
+    <img class="gd-fill gd-fill--contain" src="{{ page.images.image }}" alt="{{ page.headline }}" loading="lazy">
+  {% endif %}
+  {% if page.data.link %}
+    {# Leer und über die ganze Seite: StPageFlip blättert nicht, wenn der Link selbst getroffen wird. #}
+    <a class="gd-link" href="{{ page.data.link }}" target="_blank" rel="noopener" aria-label="{{ page.headline ?: 'Anzeige öffnen' }}"></a>
+  {% endif %}
+{% endblock %}

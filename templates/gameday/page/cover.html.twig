@@ -1,0 +1,36 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% block canvas %}
+  {% if page.images.image|default %}
+    <img class="gd-fill" src="{{ page.images.image }}" alt="">
+  {% endif %}
+  <div class="gd-cover-shade"></div>
+
+  {% include 'gameday/_head.html.twig' with {issue: issue, blue: false} only %}
+
+  {# Größe passend zur Textlänge (CoverHeadline in src/Gameday); ältere Snapshots kennen sie nicht #}
+  <div class="gd-cover" style="--gd-headline: {{ page.data.headlineSize|default(300) }}px">
+    {# Schreibschrift über der Schlagzeile: Dachzeile, sonst Heim- oder Auswärtsspiel #}
+    <p class="gd-cover-kicker">{{ page.kicker ?: (game ? (game.isHome ? 'Heimspiel' : 'Auswärtsspiel') : 'Spieltag') }}</p>
+    <h2>{{ page.data.headline|default(page.headline ?: 'Game Day') }}</h2>
+    {% for paragraph in page.data.paragraphs %}<p class="gd-cover-sub">{{ paragraph }}</p>{% endfor %}
+
+    {% if game %}
+      {# Nur die Logos; die Teamnamen stehen im Alternativtext #}
+      <div class="gd-versus">
+        {% for side in [game.home, game.away] %}
+          {% set own = (loop.first and game.isHome) or (loop.last and not game.isHome) %}
+          {% if own %}
+            <img src="/files/gameday/img/steelers-white.svg" alt="{{ side.name }}">
+          {% elseif side.logo %}
+            <img src="{{ side.logo }}" alt="{{ side.name }}">
+          {% else %}
+            <strong>{{ side.shortName ?: side.name }}</strong>
+          {% endif %}
+          {% if loop.first %}<span>Vs</span>{% endif %}
+        {% endfor %}
+      </div>
+      <p class="gd-cover-date">{{ game.date.long }} · {{ game.date.time }} Uhr</p>
+    {% endif %}
+  </div>
+{% endblock %}

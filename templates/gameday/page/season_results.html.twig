@@ -1,0 +1,14 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% set kicker = 'Saison' %}
+
+{% block default_headline %}Ergebnisse{% endblock %}
+
+{% block body %}
+  <ul class="gd-results">
+    {% for meeting in page.data.games %}
+      {% include 'gameday/_result.html.twig' with {meeting: meeting, own: page.data.own, showYear: false} only %}
+    {% endfor %}
+  </ul>
+  {% for paragraph in page.data.paragraphs %}<p class="gd-note">{{ paragraph }}</p>{% endfor %}
+{% endblock %}

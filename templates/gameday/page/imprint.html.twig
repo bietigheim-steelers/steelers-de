@@ -1,0 +1,16 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% set kicker = 'Zum Schluss' %}
+
+{% block default_headline %}Impressum{% endblock %}
+
+{% block body %}
+  <dl class="gd-imprint">
+    {% for row in page.data.rows %}
+      <div><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
+    {% endfor %}
+  </dl>
+  <div class="gd-text gd-text--small">
+    {% for paragraph in page.data.paragraphs %}<p>{{ paragraph|nl2br }}</p>{% endfor %}
+  </div>
+{% endblock %}

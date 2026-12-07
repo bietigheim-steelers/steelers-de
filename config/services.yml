@@ -27,7 +27,12 @@ services:
   app.season_ticket_order_limiter:
     class: Symfony\Component\RateLimiter\RateLimiterFactory
     arguments:
-      - { id: season_ticket_order, policy: sliding_window, limit: 20, interval: "15 minutes" }
+      - {
+          id: season_ticket_order,
+          policy: sliding_window,
+          limit: 20,
+          interval: "15 minutes",
+        }
       - "@app.rate_limiter_storage"
 
   # Alias, damit der Type-Hint in SeasonTicketController::order() per Autowiring
@@ -68,6 +73,9 @@ services:
   App\Dca\AppDca:
     public: true
 
+  App\Dca\GamedayDca:
+    public: true
+
   App\Dca\FormCategoryDca:
     public: true
 
@@ -79,13 +87,13 @@ services:
 
   App\Invoice\InvoicePdfRenderer:
     arguments:
-      $letterheadPath: '%app.invoice.letterhead%'
-      $tempDir: '%kernel.project_dir%/var/mpdf'
-      $margins: '%app.invoice.margins%'
+      $letterheadPath: "%app.invoice.letterhead%"
+      $tempDir: "%kernel.project_dir%/var/mpdf"
+      $margins: "%app.invoice.margins%"
 
   App\Invoice\InvoiceMailer:
     arguments:
-      $internalRecipient: '%app.invoice.recipient%'
+      $internalRecipient: "%app.invoice.recipient%"
 
   # --- CleverReach-REST-API -------------------------------------------------
   # Genutzt von App\EventListener\CleverReachFormListener. Den API-Token traegt man als
@@ -100,23 +108,23 @@ services:
   # mit Referenz wird dagegen schon beim Kompilieren aufgeloest.
   cleverreach.symfony_http_client:
     class: Symfony\Contracts\HttpClient\HttpClientInterface
-    factory: ['@http_client', 'withOptions']
+    factory: ["@http_client", "withOptions"]
     arguments:
       - { timeout: 8 }
 
   cleverreach.http_client:
     class: Symfony\Component\HttpClient\Psr18Client
     arguments:
-      - '@cleverreach.symfony_http_client'
-      - '@cleverreach.psr17_factory'
-      - '@cleverreach.psr17_factory'
+      - "@cleverreach.symfony_http_client"
+      - "@cleverreach.psr17_factory"
+      - "@cleverreach.psr17_factory"
 
   CleverReach\SDK\CleverReachClient:
     arguments:
-      $apiToken: '%cleverreach_api_token%'
-      $httpClient: '@cleverreach.http_client'
-      $requestFactory: '@cleverreach.psr17_factory'
-      $streamFactory: '@cleverreach.psr17_factory'
+      $apiToken: "%cleverreach_api_token%"
+      $httpClient: "@cleverreach.http_client"
+      $requestFactory: "@cleverreach.psr17_factory"
+      $streamFactory: "@cleverreach.psr17_factory"
 
   # --- Frontend-Login ueber Auth0 -------------------------------------------
   # Domain, Client-ID und -Secret stehen als auth0_* in config/parameters.yml (nicht im Git).
@@ -124,19 +132,19 @@ services:
   # dann antwortet /auth0/login mit 503), sonst startet der Container nicht.
   App\Auth0\Auth0Client:
     arguments:
-      $httpClient: '@http_client'
-      $domain: '%auth0_domain%'
-      $clientId: '%auth0_client_id%'
-      $clientSecret: '%auth0_client_secret%'
+      $httpClient: "@http_client"
+      $domain: "%auth0_domain%"
+      $clientId: "%auth0_client_id%"
+      $clientSecret: "%auth0_client_secret%"
 
   # Der Namespace muss zur Action in Auth0 passen (Post Login, setCustomClaim).
   App\Auth0\Auth0MemberProvisioner:
     arguments:
-      $rolesClaim: 'https://steelers.de/roles'
+      $rolesClaim: "https://steelers.de/roles"
 
 twig:
   globals:
-    project_dir: '%kernel.project_dir%'
+    project_dir: "%kernel.project_dir%"
 
 # --- E-Mail-Versand ------------------------------------------------------
 #
@@ -159,19 +167,19 @@ parameters:
   # Rechnungen: Empfaenger der Mitarbeiter-Info und Vorbelegung fuer den PDF-Versand,
   # Briefpapier (liegt unter files/steelers, bleibt also ueber Deployments erhalten) und
   # Schreibbereich in mm (Rand oben/rechts/unten/links) passend zum Briefpapier.
-  app.invoice.recipient: 'frederic.keck@steelers.de'
-  app.invoice.letterhead: '%kernel.project_dir%/files/steelers/briefpapier/rechnung.pdf'
+  app.invoice.recipient: "frederic.keck@steelers.de"
+  app.invoice.letterhead: "%kernel.project_dir%/files/steelers/briefpapier/rechnung.pdf"
   app.invoice.margins: { top: 55, right: 20, bottom: 30, left: 25 }
 
-  microsoft_graph_dsn: 'microsoftgraph+api://%microsoft_graph_client_id%:%microsoft_graph_client_secret%@default?tenantId=%microsoft_graph_tenant_id%'
+  microsoft_graph_dsn: "microsoftgraph+api://%microsoft_graph_client_id%:%microsoft_graph_client_secret%@default?tenantId=%microsoft_graph_tenant_id%"
 
 framework:
   mailer:
     transports:
-      webseite: '%env(MAILER_DSN)%'
-      m365_noreply: '%microsoft_graph_dsn%'
-      m365_ticketing: '%microsoft_graph_dsn%'
-      m365_office: '%microsoft_graph_dsn%'
+      webseite: "%env(MAILER_DSN)%"
+      m365_noreply: "%microsoft_graph_dsn%"
+      m365_ticketing: "%microsoft_graph_dsn%"
+      m365_office: "%microsoft_graph_dsn%"
 
 # Macht die Transports im Backend auswaehlbar (Seitenstruktur, Formulare,
 # Notification-Center-Gateways). Angezeigt wird "<name> (<from>)".

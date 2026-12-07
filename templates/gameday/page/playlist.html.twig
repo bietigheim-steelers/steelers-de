@@ -1,0 +1,21 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% set kicker = 'Auf einen Blick' %}
+
+{% block default_headline %}Liste{% endblock %}
+
+{% block body %}
+  <ol class="gd-list">
+    {% for row in page.data.rows|slice(0, 12) %}
+      <li>
+        <span class="gd-num">{{ loop.index }}</span>
+        <p class="gd-main"><strong>{{ row.title }}</strong><span>{{ row.artist }}</span></p>
+      </li>
+    {% endfor %}
+  </ol>
+  {% if page.data.paragraphs %}
+    <div class="gd-box gd-text">
+      {% for paragraph in page.data.paragraphs %}<p>{{ paragraph|nl2br }}</p>{% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

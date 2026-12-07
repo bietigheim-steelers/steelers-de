@@ -1,0 +1,30 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% set kicker = page.data.team ? page.data.team.name : '' %}
+
+{% block default_headline %}Topscorer{% endblock %}
+
+{% block body %}
+  <ol class="gd-scorers">
+    {% for player in page.data.players %}
+      {# Hochgeladenes Foto vor dem Porträt aus der Spielerverwaltung #}
+      {% set photo = page.images[player.slot]|default(player.photo) %}
+      <li>
+        {% if photo %}
+          <img src="{{ photo }}" alt="" loading="lazy">
+        {% else %}
+          <span class="gd-photo-empty">{{ player.number }}</span>
+        {% endif %}
+        <p class="gd-main">
+          <strong>{{ player.name }}</strong>
+          <span>{% if player.number %}#{{ player.number }} · {% endif %}{{ player.games }} Spiele</span>
+        </p>
+        <dl>
+          <div><dt>Tore</dt><dd>{{ player.goals }}</dd></div>
+          <div><dt>Vorl.</dt><dd>{{ player.assists }}</dd></div>
+          <div class="is-total"><dt>Pkt</dt><dd>{{ player.points }}</dd></div>
+        </dl>
+      </li>
+    {% endfor %}
+  </ol>
+{% endblock %}

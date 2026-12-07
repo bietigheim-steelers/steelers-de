@@ -1,0 +1,35 @@
+{#
+  Der Design-Rahmen aller Seiten (Gestaltung wie die Social-Media-Grafiken): jede Seite ist ein
+  fester Canvas von 720 × 1280 px, der als Ganzes skaliert wird (--gd-scale). Eine Änderung hier
+  wirkt auf alle Seiten.
+
+  Seitentemplates dürfen vor dem Rahmen setzen:
+    {% set kicker = 'Der Stand' %}   Schreibschrift über der Schlagzeile (überschreibbar per "Dachzeile")
+  und überschreiben den Block default_headline. Gegnerseiten (page.data.opponent) sind blau.
+#}
+{% set blue = page.data.opponent|default(false) %}
+{% set script = page.kicker ?: kicker|default('') %}
+<section class="gd-page" aria-label="Seite {{ number }}">
+  <div class="gd-canvas gd-canvas--{{ page.type }}{{ blue ? ' gd-canvas--blue' : '' }}">
+    {% block canvas %}
+      {% if page.images.background|default %}
+        <img class="gd-fill" src="{{ page.images.background }}" alt="" loading="lazy">
+        <div class="gd-shade"></div>
+      {% endif %}
+
+      {% include 'gameday/_head.html.twig' with {issue: issue, blue: blue} only %}
+
+      <div class="gd-title">
+        {% if script %}<p>{{ script }}</p>{% endif %}
+        <h2>{% if page.headline %}{{ page.headline }}{% else %}{% block default_headline %}{% endblock %}{% endif %}</h2>
+      </div>
+
+      <div class="gd-body">{% block body %}{% endblock %}</div>
+
+      <footer class="gd-foot">
+        <span>Gameday · Bietigheim Steelers</span>
+        <strong>{{ number }}</strong>
+      </footer>
+    {% endblock %}
+  </div>
+</section>

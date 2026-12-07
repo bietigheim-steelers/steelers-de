@@ -1,0 +1,16 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% set kicker = 'Save the date' %}
+
+{% block default_headline %}Termine{% endblock %}
+
+{% block body %}
+  <ul class="gd-schedule">
+    {% for row in page.data.rows %}
+      <li{% if row.isHome %} class="is-home"{% endif %}>
+        <p class="gd-date"><strong>{{ row.date }}</strong><span>{{ row.time ? row.time ~ ' Uhr' }}</span></p>
+        <p class="gd-main"><strong>{{ row.home }}</strong><span>{{ row.away }}</span></p>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

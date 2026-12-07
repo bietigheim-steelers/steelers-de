@@ -1,0 +1,10 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% block body %}
+  {% if page.images.image|default %}
+    <img class="gd-photo" src="{{ page.images.image }}" alt="" loading="lazy">
+  {% endif %}
+  <div class="gd-text">
+    {% for paragraph in page.data.paragraphs %}<p>{{ paragraph|nl2br }}</p>{% endfor %}
+  </div>
+{% endblock %}

@@ -48,3 +48,6 @@ files/css
 files/js
 files/steelers/teams
 dev-docker/db/dumps/*.sql
+
+# Bilder des Spieltagsmagazins (Uploads)
+public/gameday-media

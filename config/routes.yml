@@ -56,6 +56,54 @@ backend_invoice_pdf:
   defaults:
     _scope: backend
 
+# --- Spieltagsmagazin (siehe AGENTS.md, Abschnitt "Spieltagsmagazin") -----
+# Oeffentlich und bewusst ohne _scope: ausgeliefert wird nur der gespeicherte Snapshot.
+gameday_latest:
+  controller: App\Controller\GamedayController::latest
+  path: /gameday
+  methods: GET
+gameday_issue:
+  controller: App\Controller\GamedayController::show
+  path: /gameday/{alias}
+  methods: GET
+  requirements: { alias: '[A-Za-z0-9_-]+' }
+
+backend_gameday_edit:
+  controller: App\Controller\Backend\GamedayAdminController::edit
+  path: /contao/spieltagsmagazin/{id}
+  methods: GET
+  requirements: { id: '\d+' }
+  defaults:
+    _scope: backend
+backend_gameday_preview:
+  controller: App\Controller\Backend\GamedayAdminController::preview
+  path: /contao/spieltagsmagazin/{id}/vorschau
+  methods: GET
+  requirements: { id: '\d+' }
+  defaults:
+    _scope: backend
+backend_gameday_generate:
+  controller: App\Controller\Backend\GamedayAdminController::generate
+  path: /contao/spieltagsmagazin/{id}/generieren
+  methods: POST
+  requirements: { id: '\d+' }
+  defaults:
+    _scope: backend
+backend_gameday_action:
+  controller: App\Controller\Backend\GamedayAdminController::action
+  path: /contao/spieltagsmagazin/{id}/aktion
+  methods: POST
+  requirements: { id: '\d+' }
+  defaults:
+    _scope: backend
+backend_gameday_image:
+  controller: App\Controller\Backend\GamedayAdminController::image
+  path: /contao/spieltagsmagazin/{id}/bild
+  methods: POST
+  requirements: { id: '\d+' }
+  defaults:
+    _scope: backend
+
 # --- App-API (read-only, Vertrag: docs/openapi.yaml) -----------------------
 app_api_news:
   controller: App\Controller\Api\NewsController::list

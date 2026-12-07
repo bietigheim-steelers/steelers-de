@@ -1,0 +1,24 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% set kicker = page.data.team ? page.data.team.name : '' %}
+
+{% block default_headline %}Kader{% endblock %}
+
+{% block body %}
+  {% set labels = {G: 'Tor', D: 'Verteidigung', F: 'Sturm'} %}
+  {# Ab 32 Spielern enger setzen, damit alle auf die Seite passen #}
+  <div class="gd-roster{{ page.data.count > 31 ? ' gd-roster--dense' }}">
+    {% for position, players in page.data.groups %}
+      <h3 class="gd-sub">{{ labels[position] }}</h3>
+      <ul>
+        {% for player in players %}
+          <li>
+            <span class="gd-num">{{ player.number }}</span>
+            {% if player.photo %}<img src="{{ player.photo }}" alt="" loading="lazy">{% endif %}
+            <span class="gd-name">{{ player.name }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  </div>
+{% endblock %}

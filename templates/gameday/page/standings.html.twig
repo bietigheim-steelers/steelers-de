@@ -1,0 +1,31 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% set kicker = 'Der aktuelle Stand' %}
+
+{% block default_headline %}Tabelle{% endblock %}
+
+{% block body %}
+  <table class="gd-table">
+    <thead>
+      <tr><th>#</th><th>Team</th><th>Sp</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr>
+    </thead>
+    <tbody>
+      {% for row in page.data.rows|slice(0, 18) %}
+        <tr{% if row.team.id in page.data.highlight %} class="is-highlight"{% endif %}>
+          <td>{{ row.rank }}</td>
+          <td>
+            <span class="gd-team">
+              {% if row.team.logo %}<img src="{{ row.team.logo }}" alt="" loading="lazy">{% endif %}
+              {{ row.team.name }}
+            </span>
+          </td>
+          <td>{{ row.games }}</td>
+          <td>{{ row.goals }}</td>
+          <td>{{ row.diff > 0 ? '+' }}{{ row.diff }}</td>
+          <td><strong>{{ row.points }}</strong></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% for paragraph in page.data.paragraphs %}<p class="gd-note">{{ paragraph }}</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'gameday/_page_frame.html.twig' %}
+
+{% set kicker = 'Das Duell' %}
+
+{% block default_headline %}Die Bilanz{% endblock %}
+
+{% block body %}
+  {% set data = page.data %}
+  {% if data.own and data.opponent %}
+    <div class="gd-versus">
+      {% for team in [data.own, data.opponent] %}
+        <figure>
+          {% if team.logo %}<img src="{{ team.logo }}" alt="">{% endif %}
+          <figcaption>{{ team.name }}</figcaption>
+        </figure>
+        {% if loop.first %}<span>vs</span>{% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <dl class="gd-tiles">
+    <div><dd>{{ data.stats.games }}</dd><dt>Spiele</dt></div>
+    <div><dd>{{ data.stats.goals }}</dd><dt>Tore</dt></div>
+    <div><dd>{{ data.stats.wins }}</dd><dt>Siege Steelers</dt></div>
+    <div><dd>{{ data.stats.losses }}</dd><dt>Siege {{ data.opponent ? data.opponent.shortName ?: data.opponent.name : 'Gegner' }}</dt></div>
+  </dl>
+
+  {% for paragraph in data.paragraphs %}<p class="gd-note">{{ paragraph }}</p>{% endfor %}
+
+  {% if data.meetings %}
+    <h3 class="gd-sub">Letzte Duelle</h3>
+    <ul class="gd-results">
+      {% for meeting in data.meetings %}
+        {% include 'gameday/_result.html.twig' with {meeting: meeting, own: data.own.id, showYear: true} only %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}
