@@ -15,6 +15,7 @@ use App\Model\SponsorsEvent;
 use App\Model\AppScreen;
 use App\Model\AppBlock;
 use App\Model\AppFlag;
+use Contao\ArrayUtil;
 
 /* Backend Module */
 
@@ -36,14 +37,22 @@ $GLOBALS['BE_MOD']['saison'] = array(
 	)
 );
 
-$GLOBALS['BE_MOD']['content']['tilastot_partners'] = array('tables' => array('tl_tilastot_partners'));
 $GLOBALS['BE_MOD']['content']['tilastot_camps'] = array('tables' => array('tl_tilastot_camps'));
-$GLOBALS['BE_MOD']['content']['tilastot_seats'] = array('tables' => array('tl_tilastot_seats'));
-$GLOBALS['BE_MOD']['content']['tilastot_season_ticket'] = array('tables' => array('tl_tilastot_season_ticket'));
-$GLOBALS['BE_MOD']['content']['sponsors_events'] = array('tables' => array('tl_sponsors_event'));
 $GLOBALS['BE_MOD']['content']['auction_bids'] = array('tables' => array('steelers_auktion'));
-$GLOBALS['BE_MOD']['content']['invoices'] = array('tables' => array('tl_invoice'));
 $GLOBALS['BE_MOD']['content']['gameday'] = array('tables' => array('tl_gameday_issue', 'tl_gameday_page'));
+
+/* Eigene Menügruppen "Ticketing" und "Partner", direkt unter "Inhalte" */
+ArrayUtil::arrayInsert($GLOBALS['BE_MOD'], array_search('content', array_keys($GLOBALS['BE_MOD']), true) + 1, array(
+	'ticketing' => array(
+		'tilastot_seats' => array('tables' => array('tl_tilastot_seats')),
+		'tilastot_season_ticket' => array('tables' => array('tl_tilastot_season_ticket')),
+		'invoices' => array('tables' => array('tl_invoice')),
+	),
+	'partner' => array(
+		'tilastot_partners' => array('tables' => array('tl_tilastot_partners')),
+		'sponsors_events' => array('tables' => array('tl_sponsors_event')),
+	),
+));
 
 /* App: Aufbau und Inhalte der mobilen App (API: /api/v1/app/*, Vertrag docs/openapi.yaml) */
 $GLOBALS['BE_MOD']['app'] = array(

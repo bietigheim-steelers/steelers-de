@@ -26,6 +26,7 @@ task('deploy:update_code', function () {
       'config',
       'contao',
       'files/steelers',
+      'files/backend',
       'files/gameday',
       'files/business',
       'files/js',

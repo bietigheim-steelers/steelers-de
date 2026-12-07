@@ -12,7 +12,9 @@
 /**
  * Back end modules
  */
-$GLOBALS['TL_LANG']['MOD']['tilastot_rounds'] = array('Spielzeiten', 'Hier können Spielzeiten / Spielrunden bearbeitet werden.');
+$GLOBALS['TL_LANG']['MOD']['ticketing'] = 'Ticketing';
+$GLOBALS['TL_LANG']['MOD']['partner'] = 'Partner';
+$GLOBALS['TL_LANG']['MOD']['tilastot_rounds'] =array('Spielzeiten', 'Hier können Spielzeiten / Spielrunden bearbeitet werden.');
 $GLOBALS['TL_LANG']['MOD']['tilastot_refresh'] = array('Aktualisieren', 'Hier können alle Daten von Holema manuell aktualisiert werden.');
 $GLOBALS['TL_LANG']['MOD']['tilastot_games'] = array('Spielplan', 'Hier können alle Spiele bzw. Spielpläne bearbeitet werden.');
 $GLOBALS['TL_LANG']['MOD']['tilastot_standings'] = array('Teams / Tabelle', 'Hier können Teams und Tabellenstand bearbeitet werden.');

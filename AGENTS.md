@@ -783,7 +783,7 @@ Ablauf:
    `sent_to`, `sent_by`, `sent_count`. Eine versendete Rechnung zeigt einen deutlichen Hinweis mit
    Zeitpunkt, bleibt änderbar (`modified_after_sent` vermerkt spätere Änderungen) und kann erneut
    gesendet werden – mit der gleichen Nummer.
-4. Die Liste steht im Backend unter _Inhalte → Gruppenrechnungen_ (`tl_invoice`). Rechnungen mit Nummer
+4. Die Liste steht im Backend unter _Ticketing → Gruppenrechnungen_ (`tl_invoice`). Rechnungen mit Nummer
    lassen sich nicht löschen, damit der Nummernkreis keine Lücken bekommt.
 
 Wichtig:
@@ -892,6 +892,20 @@ tor-steelers.png`, unterer Rand von `stand-erstes-drittel.png` / `sieg-steelers.
   davon nicht betroffen.
 
 **Ausrollen:** `contao:migrate --migrations-only` (`GamedayMigration`). Tests: `tests/Gameday/`.
+
+## Backend-Menügruppen
+
+`contao/config/config.php` fügt direkt unter _Inhalte_ zwei eigene Gruppen ein (Contao kennt keine
+verschachtelten Kategorien):
+
+- _Ticketing_: Sitzplätze, Dauerkarten Bestellungen, Gruppenrechnungen
+- _Partner_: Partner, Sponsoren & Kids-Club Events
+
+Porsche Camps, Auktionsgebote und Spieltagsmagazin bleiben unter _Inhalte_. Benutzerrechte hängen am
+Modulschlüssel, nicht an der Gruppe.
+
+Die Position setzt `App\EventListener\BackendMenuListener` (vor dem Notification Center), die
+Gruppen-Icons stehen in `files/backend/menu.css` (mit `.public`, per `deploy.php` hochgeladen).
 
 ## Formular-Kategorien
 
