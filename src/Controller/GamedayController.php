@@ -57,7 +57,9 @@ class GamedayController
 
         $response = new Response();
         $response->setPublic();
-        $response->setMaxAge(300);
+        // Immer nachfragen: sonst liefern Contao-Cache und Browser nach erneutem Generieren noch den
+        // alten Stand. Unverändert antwortet die Seite über den ETag mit 304.
+        $response->setMaxAge(0);
         // Mit den Asset-Adressen: ein Deployment ändert das Dokument, auch ohne neu zu generieren
         $response->setEtag(sha1($issue['alias'].'|'.$issue['generatedAt'].'|'.implode('|', $this->renderer->assets())));
 

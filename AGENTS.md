@@ -872,7 +872,8 @@ tor-steelers.png`, unterer Rand von `stand-erstes-drittel.png` / `sieg-steelers.
   Beides baut `npm run build`.
 - Die öffentlichen Routen haben bewusst **kein `_scope`** (keine Contao-Seite): nicht in Navigation,
   Suche und Sitemap; Titel und Open-Graph-Tags setzt `templates/gameday/viewer.html.twig`.
-  Antwort ist 5 Minuten öffentlich cachebar.
+  Antwort ist `public, max-age=0` mit ETag: Contao-Cache und Browser fragen jedes Mal nach, damit
+  erneutes Generieren sofort sichtbar ist.
 
 **Daten**
 

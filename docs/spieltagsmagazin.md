@@ -208,8 +208,8 @@ Contaos Catch-all-Routing greift erst danach, das belegen die bestehenden `/api/
 - `/gameday/<alias>` → diese Ausgabe aus dem Snapshot
 - `/gameday` → neueste veröffentlichte Ausgabe
 - unbekannter Alias oder nicht veröffentlicht → `NotFoundHttpException`
-- `setPublic()` + `setMaxAge()` + ETag über `generatedAt` – der Inhalt ist eingefroren und
-  damit gefahrlos cachebar
+- `setPublic()` + `setMaxAge(0)` + ETag über `generatedAt` – Caches fragen jedes Mal nach und
+  bekommen 304, solange nicht neu generiert wurde
 - Weil keine Contao-Seite dahintersteht, setzt das Template **selbst** `<title>`,
   `description`, `canonical` und die Open-Graph-/Twitter-Tags (Bild = Cover der Ausgabe).
   Das ist für ein Magazin, das über Social Media geteilt wird, der wichtigste Punkt an
