@@ -34,7 +34,6 @@ use Contao\Model;
  * @property int $weight
  * @property string $steelersince
  * @property string $about
- * @property string $epstats
  * @property string $orderPictures
  * @property string $pictures
  */

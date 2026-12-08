@@ -211,13 +211,6 @@ $GLOBALS['TL_DCA']['tl_tilastot_client_players'] = array(
             'eval'                    => array('rte' => 'tinyMCE', 'basicEntities' => true, 'tl_class' => 'clr', 'mandatory' => false),
             'sql'                     => "blob Null"
         ),
-        'epstats' => array(
-            'label'                   => &$GLOBALS['TL_LANG']['tl_tilastot_client_standings']['epstats'],
-            'exclude'                 => true,
-            'inputType'               => 'text',
-            'eval'                    => array('mandatory' => true, 'maxlength' => 5, 'rgxp' => 'numeric', 'tl_class' => 'w50'),
-            'sql'                     => "blob Null"
-        ),
         'orderPictures' => array(
             'label'                   => &$GLOBALS['TL_LANG']['MSC']['sortOrder'],
             'sql'                     => "blob NULL"
