@@ -331,6 +331,20 @@ Alle drei stammen aus `services.html` des SecureVest-Themes.
 - Bringt keinen eigenen `<section>`/`.container`-Rahmen mit – den liefert das Artikel-Template
   (`mod_article_business_container`).
 
+**Werbe-Rechner** (Inhaltselement `business_ad_calculator`, Vorlage `business.png` im Repo-Root, kein Theme-HTML)
+
+- `src/Controller/ContentElement/BusinessAdCalculatorController.php`, Template
+  `templates/content_element/business_ad_calculator.html.twig` (global).
+- Rahmen: ohne eigenen `<section>`/`.container` (Artikel mit Container-Template).
+- Konfiguration als **JSON in einer einzigen Spalte** (`tl_content.adcalcConfig`, Code-Editor, `save_callback` validiert und formatiert). Aufbau siehe `BusinessAdCalculatorController::EXAMPLE_CONFIG` (zugleich Vorbelegung des Felds): `audience`, `mailTo`, `button`, `note`, `products[]` (je `loops`, `spots`, `durations`), `media`, `steps`, `info`. Neue Optionen = JSON-Schlüssel im Controller lesen, keine DB-Änderung.
+- Rechnung im Browser (Inline-`<script>` im Template, deploy-sicher):
+  `(Preis Spotpaket + Aufschlag Schleife) × Spieltage × (1 − Rabatt %)`;
+  Sichtkontakte = Spieltage × Zuschauerschnitt × Einblendungen je Spiel.
+- „Jetzt anfragen“ ist ein `mailto:` mit der Auswahl in Betreff/Text.
+- Das Theme-CSS kennt Raster/Auswahlkarten nicht (`col-span-*`, `space-y-5/6`, `self-start`
+  fehlen im Build) – diese Stellen stehen im scoped `<style>` des Templates (Präfix `adcalc-`).
+- Schritt „Schleife“ entfällt, wenn für den Tab keine Schleifen gepflegt sind.
+
 **Zeitstrahl** (Inhaltselement `business_timeline`, aus `about-us.html`)
 
 - `src/Controller/ContentElement/BusinessTimelineController.php`, Template

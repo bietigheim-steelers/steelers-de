@@ -327,3 +327,32 @@ $GLOBALS['TL_DCA']['tl_content']['palettes']['footer_about'] = '{type_legend},ty
 $GLOBALS['TL_DCA']['tl_content']['palettes']['footer_linklist'] = '{type_legend},type,headline;{link_legend},footerLinks;{template_legend:hide},customTpl;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop';
 $GLOBALS['TL_DCA']['tl_content']['palettes']['footer_contact'] = '{type_legend},type,headline;{link_legend},footerContacts;{template_legend:hide},customTpl;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop';
 $GLOBALS['TL_DCA']['tl_content']['palettes']['footer_bottom'] = '{type_legend},type;{text_legend},text;{link_legend},footerLinks;{footer_social_legend},footerSocials;{template_legend:hide},customTpl;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop';
+
+/*
+ * Werbe-Rechner des Business-Themes (LED-Bande / Videowuerfel).
+ *
+ * Die gesamte Konfiguration liegt als JSON in einer einzigen Spalte. Aufbau und
+ * Rechenweg: siehe BusinessAdCalculatorController.
+ */
+$GLOBALS['TL_DCA']['tl_content']['fields']['adcalcConfig'] = array(
+	'label'          => &$GLOBALS['TL_LANG']['tl_content']['adcalcConfig'],
+	'exclude'        => true,
+	'inputType'      => 'textarea',
+	'default'        => \App\Controller\ContentElement\BusinessAdCalculatorController::EXAMPLE_CONFIG,
+	'eval'           => array('mandatory' => true, 'allowHtml' => true, 'preserveTags' => true, 'decodeEntities' => false, 'rte' => 'ace|json', 'tl_class' => 'clr'),
+	'save_callback'  => array(
+		static function ($value) {
+			$data = json_decode((string) $value, true);
+
+			if (!\is_array($data)) {
+				throw new \RuntimeException(sprintf($GLOBALS['TL_LANG']['tl_content']['adcalcConfigInvalid'], json_last_error_msg()));
+			}
+
+			// einheitlich formatiert speichern
+			return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		},
+	),
+	'sql'            => "mediumtext NULL",
+);
+
+$GLOBALS['TL_DCA']['tl_content']['palettes']['business_ad_calculator'] = '{type_legend},type,headline;{text_legend},text;{adcalc_legend},businessLabel,adcalcConfig;{template_legend:hide},customTpl;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop';

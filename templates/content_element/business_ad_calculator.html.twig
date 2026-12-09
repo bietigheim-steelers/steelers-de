@@ -1,0 +1,279 @@
+{#
+    Werbe-Rechner (LED-Bande / Videowuerfel) des Business-Themes.
+
+    Vorlage ist die Optik aus business.png; das gekaufte Theme hat dafuer keinen
+    Abschnitt. Layout-Raster, Auswahlkarten und Tabs stehen deshalb im kleinen
+    <style>-Block unten (Praefix "adcalc-"), alles andere sind Klassen aus
+    files/business/css/style.css. Gerechnet wird im Browser, die Werte stehen als
+    data-Attribute an den Optionen.
+
+    Wie die uebrigen Business-Inhaltselemente ohne eigenen <section>/.container-Rahmen.
+#}
+{% extends '@Contao/content_element/_base.html.twig' %}
+{% use '@Contao/component/_headline.html.twig' %}
+{% use '@Contao/component/_rich_text.html.twig' %}
+
+{% block inner %}
+    {% if label or headline.text|default or text|default %}
+        <div class="flex items-start justify-between gap-4 md:gap-10 mb-12 sm:mb-14 md:mb-16 lg:mb-20 flex-col md:flex-row max-w-125 md:max-w-full" data-section-title>
+            <div class="md:max-w-170 w-full">
+                {% if label %}
+                    <div class="flex items-center gap-2.5">
+                        <img class="rotate" src="/files/business/img/title-icon.svg" alt="" width="18" height="18">
+                        <span class="text-base lg:text-lg font-semibold leading-[1.1]! text-secondary uppercase block">{{ label }}</span>
+                    </div>
+                {% endif %}
+
+                {% if headline.text|default %}
+                    {% with {headline: {
+                        text: headline.text,
+                        tag_name: headline.tag_name|default('h2'),
+                        attributes: attrs(headline.attributes|default)
+                            .addClass('text-3xl md:text-4xl lg:text-[40px] xl:text-5xl font-bold leading-tight text-title_black' ~ (label ? ' mt-4' : ''))
+                            .set('data-content')
+                    }} %}
+                        {{ block('headline_component') }}
+                    {% endwith %}
+                {% endif %}
+            </div>
+
+            {% if text|default %}
+                {% with {text, attributes: attrs()
+                    .addClass('md:max-w-115 w-full text-base sm:text-lg text-paragraph_black')
+                    .set('data-content')
+                } %}
+                    {{ block('rich_text_component') }}
+                {% endwith %}
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if products is not empty %}
+        <style>
+            .adcalc-layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+            @media (min-width: 1024px) { .adcalc-layout { grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; } }
+            .adcalc-tab { border: 1px solid var(--color-secondary); border-radius: 9999px; padding: .75rem 1.5rem; font-weight: 600; font-size: .9375rem; line-height: 1; color: var(--color-secondary); background: #fff; cursor: pointer; transition: background-color .2s, color .2s; }
+            .adcalc-tab[aria-selected="true"] { background: var(--color-secondary); color: #fff; }
+            .adcalc-options { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); }
+            .adcalc-option { text-align: left; border: 1px solid var(--color-border); border-radius: .75rem; padding: 1rem; background: #fff; cursor: pointer; transition: border-color .2s, background-color .2s; color: var(--color-title_black); }
+            .adcalc-option:hover { border-color: var(--color-secondary); }
+            .adcalc-option[aria-checked="true"] { border-color: var(--color-secondary); background: color-mix(in srgb, var(--color-secondary) 9%, #fff); }
+            .adcalc-option:focus-visible, .adcalc-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+            .adcalc-sub { display: block; margin-top: .25rem; font-size: .8125rem; font-weight: 400; color: var(--color-paragraph_black); }
+            .adcalc-kicker { font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+            .adcalc-contacts { background: rgba(0, 0, 0, .25); border-radius: .75rem; padding: 1.25rem; }
+            .adcalc-cta { display: block; text-align: center; border-radius: 9999px; padding: 1rem 1.5rem; font-weight: 600; line-height: 1; background: var(--color-primary); color: #fff; transition: background-color .3s, color .3s; }
+            .adcalc-cta:hover { background: #fff; color: var(--color-title_black); }
+            .adcalc-two { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+            @media (min-width: 1024px) { .adcalc-two { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+            .adcalc-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+            .adcalc-table th, .adcalc-table td { text-align: left; vertical-align: top; padding: .75rem .5rem .75rem 0; border-bottom: 1px solid var(--color-border); }
+            .adcalc-table tr:last-child td { border-bottom: 0; }
+            .adcalc-table thead th { font-weight: 700; color: var(--color-secondary); }
+            .adcalc-table tbody th { font-weight: 400; color: var(--color-paragraph_black); width: 28%; }
+            .adcalc-table td { font-weight: 600; color: var(--color-title_black); }
+            .adcalc-num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 9999px; background: var(--color-secondary); color: #fff; font-weight: 700; font-size: .875rem; }
+            .adcalc-stack { display: grid; gap: 1.5rem; }
+            .adcalc-stack-sm { gap: 1.25rem; }
+            .adcalc-aside { align-self: start; }
+            .adcalc-info li { margin-left: 1.25rem; list-style: disc; }
+        </style>
+
+        <div class="bg-white rounded-2xl p-6 lg:p-8" data-adcalc data-audience="{{ audience }}" data-mail="{{ mailTo }}">
+            <div class="adcalc-layout">
+                <div>
+                    {% if products|length > 1 %}
+                        <div class="flex flex-wrap gap-3 mb-8" role="tablist">
+                            {% for product in products %}
+                                <button type="button" class="adcalc-tab" role="tab" id="{{ element_html_id }}-tab-{{ loop.index }}" aria-controls="{{ element_html_id }}-panel-{{ loop.index }}" aria-selected="{{ loop.first ? 'true' : 'false' }}" data-adcalc-tab="{{ loop.index0 }}">{{ product.name }}</button>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% for product in products %}
+                        <div id="{{ element_html_id }}-panel-{{ loop.index }}" data-adcalc-panel="{{ loop.index0 }}" data-product="{{ product.name }}"{% if not loop.first %} hidden{% endif %}{% if products|length > 1 %} role="tabpanel" aria-labelledby="{{ element_html_id }}-tab-{{ loop.index }}"{% endif %}>
+                            <h3 class="text-xl lg:text-2xl font-bold leading-tight text-title_black mb-6">{{ product.name }}: Ihr Paket in {{ product.stepCount }} Schritten</h3>
+
+                            {% set groups = [] %}
+                            {% if product.loops is not empty %}{% set groups = groups|merge([{key: 'loop', title: product.loopTitle, options: product.loops}]) %}{% endif %}
+                            {% set groups = groups|merge([{key: 'spot', title: product.spotTitle, options: product.spots}, {key: 'duration', title: product.durationTitle, options: product.durations}]) %}
+
+                            <div class="adcalc-stack">
+                                {% for group in groups %}
+                                    <div data-adcalc-group="{{ group.key }}" role="radiogroup" aria-label="{{ group.title }}">
+                                        <p class="adcalc-kicker text-secondary mb-3">{{ loop.index }} · {{ group.title }}</p>
+                                        <div class="adcalc-options">
+                                            {% for option in group.options %}
+                                                <button type="button" class="adcalc-option" role="radio" aria-checked="{{ loop.first ? 'true' : 'false' }}" data-title="{{ option.title }}"
+                                                    {%- if group.key == 'loop' %} data-surcharge="{{ option.surcharge }}"{% endif -%}
+                                                    {%- if group.key == 'spot' %} data-price="{{ option.price }}" data-impressions="{{ option.impressions }}"{% endif -%}
+                                                    {%- if group.key == 'duration' %} data-days="{{ option.days }}" data-discount="{{ option.discount }}"{% endif -%}
+                                                >
+                                                    <span class="block text-base font-semibold leading-snug">{{ option.title }}</span>
+                                                    {% if option.sub %}<span class="adcalc-sub">{{ option.sub }}</span>{% endif %}
+                                                </button>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <aside class="bg-secondary rounded-2xl p-6 text-title_white adcalc-aside" aria-live="polite">
+                    <p class="adcalc-kicker text-paragraph_white mb-4">Ihre Auswahl</p>
+                    <p class="text-sm text-paragraph_white leading-snug" data-adcalc-summary></p>
+                    <p class="text-5xl font-bold leading-none my-5 text-title_white" data-adcalc-total></p>
+                    <p class="text-sm text-paragraph_white" data-adcalc-perday></p>
+                    <p class="text-sm text-paragraph_white mt-1 mb-5" data-adcalc-viewers></p>
+
+                    <div class="adcalc-contacts mb-5">
+                        <p class="adcalc-kicker text-paragraph_white mb-2">Sichtkontakte</p>
+                        <p class="text-3xl font-bold leading-none text-title_white" data-adcalc-contacts></p>
+                        <p class="text-xs text-paragraph_white mt-2" data-adcalc-formula></p>
+                    </div>
+
+                    {% if mailTo %}
+                        <a class="adcalc-cta" href="mailto:{{ mailTo }}" data-adcalc-cta>{{ buttonLabel }}</a>
+                    {% endif %}
+                    {% if note %}
+                        <p class="text-xs text-paragraph_white mt-4">{{ note }}</p>
+                    {% endif %}
+                </aside>
+            </div>
+        </div>
+
+        <script>
+            (function () {
+                var root = document.currentScript.previousElementSibling;
+                if (!root || !root.hasAttribute('data-adcalc')) { return; }
+
+                var audience = parseInt(root.getAttribute('data-audience'), 10) || 0;
+                var mail = root.getAttribute('data-mail') || '';
+                var fmt = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
+                var tabs = [].slice.call(root.querySelectorAll('[data-adcalc-tab]'));
+                var panels = [].slice.call(root.querySelectorAll('[data-adcalc-panel]'));
+                var active = 0;
+                var out = function (name) { return root.querySelector('[data-adcalc-' + name + ']'); };
+
+                function selected(panel, key) {
+                    var group = panel.querySelector('[data-adcalc-group="' + key + '"]');
+                    return group ? group.querySelector('[aria-checked="true"]') : null;
+                }
+
+                function update() {
+                    var panel = panels[active];
+                    var loop = selected(panel, 'loop');
+                    var spot = selected(panel, 'spot');
+                    var duration = selected(panel, 'duration');
+                    if (!spot || !duration) { return; }
+
+                    var days = parseInt(duration.getAttribute('data-days'), 10) || 1;
+                    var discount = parseFloat(duration.getAttribute('data-discount')) || 0;
+                    var perDay = (parseFloat(spot.getAttribute('data-price')) || 0) + (loop ? parseFloat(loop.getAttribute('data-surcharge')) || 0 : 0);
+                    var total = Math.round(perDay * days * (1 - discount / 100));
+                    var impressions = parseInt(spot.getAttribute('data-impressions'), 10) || 1;
+                    var viewers = days * audience;
+                    var contacts = viewers * impressions;
+                    var parts = [panel.getAttribute('data-product')];
+                    [loop, spot, duration].forEach(function (el) { if (el) { parts.push(el.getAttribute('data-title')); } });
+
+                    out('summary').textContent = parts.join(' · ');
+                    out('total').textContent = fmt.format(total) + ' €';
+                    out('perday').textContent = 'entspricht ' + fmt.format(Math.round(total / days)) + ' € pro Spieltag' + (discount ? ' (inkl. ' + fmt.format(discount) + ' % Rabatt)' : '');
+                    out('viewers').textContent = audience ? 'ca. ' + fmt.format(viewers) + ' Zuschauer' : '';
+                    out('contacts').textContent = audience ? 'ca. ' + fmt.format(contacts) : '–';
+                    out('formula').textContent = audience ? days + (days === 1 ? ' Spiel' : ' Spiele') + ' × Ø ' + fmt.format(audience) + ' Zuschauer × ' + impressions + (impressions === 1 ? ' Einblendung' : ' Einblendungen') : '';
+
+                    var cta = out('cta');
+                    if (cta && mail) {
+                        var body = 'Guten Tag,\n\nich interessiere mich für folgendes Werbepaket:\n\n'
+                            + parts.join(' · ') + '\n'
+                            + 'Preis: ' + fmt.format(total) + ' € (zzgl. MwSt.)\n'
+                            + (audience ? 'Sichtkontakte: ca. ' + fmt.format(contacts) + '\n' : '')
+                            + '\nBitte senden Sie mir ein Angebot.';
+                        cta.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('Anfrage Videowerbung: ' + parts[0]) + '&body=' + encodeURIComponent(body);
+                    }
+                }
+
+                function show(index) {
+                    active = index;
+                    panels.forEach(function (p, i) { p.hidden = i !== index; });
+                    tabs.forEach(function (t, i) { t.setAttribute('aria-selected', i === index ? 'true' : 'false'); });
+                    update();
+                }
+
+                tabs.forEach(function (tab, i) { tab.addEventListener('click', function () { show(i); }); });
+
+                root.addEventListener('click', function (event) {
+                    var option = event.target.closest('.adcalc-option');
+                    if (!option) { return; }
+                    [].forEach.call(option.parentNode.children, function (sibling) { sibling.setAttribute('aria-checked', sibling === option ? 'true' : 'false'); });
+                    update();
+                });
+
+                update();
+            })();
+        </script>
+    {% endif %}
+
+    {% set media_names = [products[0].name|default(''), products[1].name|default('')] %}
+    {% if media is not empty or steps is not empty %}
+        <div class="adcalc-two mt-6">
+            {% if media is not empty %}
+                <div class="bg-white rounded-2xl p-6 lg:p-8">
+                    <h3 class="text-xl lg:text-2xl font-bold leading-tight text-title_black mb-6">{{ mediaTitle ?: 'Mediadaten' }}</h3>
+                    <table class="adcalc-table">
+                        {% if media_names[0] %}
+                            <thead>
+                                <tr>
+                                    <th scope="col"><span class="sr-only">Merkmal</span></th>
+                                    <th scope="col">{{ media_names[0] }}</th>
+                                    {% if media_names[1] %}<th scope="col">{{ media_names[1] }}</th>{% endif %}
+                                </tr>
+                            </thead>
+                        {% endif %}
+                        <tbody>
+                            {% for row in media %}
+                                <tr>
+                                    <th scope="row">{{ row.label }}</th>
+                                    <td>{{ row.values[0] }}</td>
+                                    {% if media_names[1] %}<td>{{ row.values[1] }}</td>{% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+
+            {% if steps is not empty %}
+                <div class="bg-white rounded-2xl p-6 lg:p-8">
+                    <h3 class="text-xl lg:text-2xl font-bold leading-tight text-title_black mb-6">{{ stepsTitle ?: "So einfach geht's" }}</h3>
+                    <ol class="adcalc-stack adcalc-stack-sm">
+                        {% for step in steps %}
+                            <li class="flex items-start gap-4">
+                                <span class="adcalc-num">{{ loop.index }}</span>
+                                <div>
+                                    <p class="text-base font-semibold leading-snug text-title_black">{{ step.title }}</p>
+                                    {% if step.text %}<p class="text-sm text-paragraph_black mt-1">{{ step.text }}</p>{% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if info is not empty %}
+        <div class="bg-white rounded-2xl p-6 lg:p-8 mt-6">
+            <h3 class="text-lg font-bold leading-tight text-title_black mb-4">{{ infoTitle ?: 'Gut zu wissen' }}</h3>
+            <ul class="adcalc-info space-y-3 text-sm text-paragraph_black">
+                {% for entry in info %}
+                    <li>{{ entry }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+{% endblock %}

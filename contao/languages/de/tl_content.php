@@ -85,3 +85,15 @@ $GLOBALS['TL_LANG']['tl_content']['teamMember_facebook'] = array('Facebook', 'Pr
 $GLOBALS['TL_LANG']['tl_content']['teamMember_instagram'] = array('Instagram', 'Profil-URL. Leer lassen, um das Symbol auszublenden.');
 $GLOBALS['TL_LANG']['tl_content']['teamMember_twitter'] = array('X / Twitter', 'Profil-URL. Leer lassen, um das Symbol auszublenden.');
 $GLOBALS['TL_LANG']['tl_content']['teamMember_linkedin'] = array('LinkedIn', 'Profil-URL. Leer lassen, um das Symbol auszublenden.');
+
+
+/*
+ * Werbe-Rechner
+ */
+$GLOBALS['TL_LANG']['CTE']['business_ad_calculator'] = array('Werbe-Rechner', 'Konfigurator mit Tabs (LED-Bande, Videowürfel), Preisberechnung, Sichtkontakten, Mediadaten und Infoboxen. Konfiguration als JSON.');
+$GLOBALS['TL_LANG']['tl_content']['adcalc_legend'] = 'Rechner';
+$GLOBALS['TL_LANG']['tl_content']['adcalcConfigInvalid'] = 'Die Rechner-Konfiguration ist kein gültiges JSON: %s';
+$GLOBALS['TL_LANG']['tl_content']['adcalcConfig'] = array(
+	'Konfiguration (JSON)',
+	'Preise in € je Spieltag (Zahl, Punkt als Dezimaltrenner). "products" = Tabs (max. 4); "spots" und "durations" sind Pflicht, "loops" optional. Gesamtpreis = (Spot-"price" + Schleifen-"surcharge") × "days" × (1 − "discount"/100); Sichtkontakte = "days" × "audience" × "impressions". "media.rows[].values" gehören zu den ersten beiden Tabs.',
+);
