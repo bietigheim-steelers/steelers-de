@@ -128,14 +128,6 @@ class ApiHolema
 
             $p->alias = StringUtil::generateAlias($p->firstname . " " . $p->lastname);
 
-            if ($p->eliteprospectsid) {
-                $rss = new \SimpleXMLElement('http://eliteprospects.com/rss_player_stats2.php?player=' . $p->eliteprospectsid, 0, true);
-                foreach ($rss->xpath('channel/item') as $item) {
-                    $p->epstats = (string) $item->description;
-                    break;
-                }
-            }
-
             $p->tstamp = time();
             $savedPlayer = $p->save();
 

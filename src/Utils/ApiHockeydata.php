@@ -115,19 +115,6 @@ class ApiHockeydata
         }
         $r = Rounds::findById($round);
 
-        $timestampFile = 'last_ep_run_timestamp.txt';
-        $runEPUpdate = true;
-
-        if (file_exists($timestampFile)) {
-            $lastRun = file_get_contents($timestampFile);
-            $lastRunDate = new \DateTime($lastRun);
-            $currentDate = new \DateTime();
-
-            if ($lastRunDate->format('Y-m-d') === $currentDate->format('Y-m-d')) {
-                $runEPUpdate = false;
-            }
-        }
-
         $rosterData = json_decode(self::call('GetTeamDetails', $r->standingsid, $r->apikey, self::TEAM_ID));
         foreach ($rosterData->data->teamRoster as $player) {
 
@@ -157,16 +144,6 @@ class ApiHockeydata
             $p->weight = $player->playerWeight;
 
             $p->alias = StringUtil::generateAlias($p->firstname . " " . $p->lastname);
-
-            if ($p->eliteprospectsid && $runEPUpdate) {
-                $rss = new \SimpleXMLElement('http://eliteprospects.com/rss_player_stats2.php?player=' . $p->eliteprospectsid, 0, true);
-                foreach ($rss->xpath('channel/item') as $item) {
-                    $p->epstats = (string) $item->description;
-                    break;
-                }
-
-                file_put_contents($timestampFile, (new \DateTime())->format('Y-m-d H:i:s'));
-            }
 
             $p->tstamp = time();
             $savedPlayer = $p->save();

@@ -37,21 +37,6 @@ span.player-subheadline {
 .career-stats a {
   @apply text-steelblue;
 }
-.table_stats {
-  @apply bg-steelwhite/70 mt-4;
-}
-
-.table_stats .tdh_stats {
-  @apply text-steelgreen font-bold uppercase py-3 border-b border-black;
-}
-
-.table_stats tr:nth-child(2) td {
-  @apply pt-3;
-}
-.table_stats .tr_stats_even {
-  @apply bg-black/10;
-}
-
 @media (min-width: 1024px) {
   .player-stats {
     @apply grid-cols-4;

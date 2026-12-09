@@ -99,7 +99,6 @@ class ApiDEL
                 $p->tilastotid = $player->id;
             }
             $birthday = date_parse_from_format("Y-m-d", $player->dateOfBirth);
-            // $p->eliteprospectsid = $player->{'@eliteprospectsid'};
             $p->birthday = mktime(0, 0, 0, $birthday['month'], $birthday['day'], $birthday['year']);
             $p->firstname = $player->firstname;
             $p->jersey = $player->jersey;
@@ -112,14 +111,6 @@ class ApiDEL
             $p->weight = $player->weight;
 
             $p->alias = StringUtil::generateAlias($p->firstname . " " . $p->lastname);
-
-            if ($p->eliteprospectsid > 0) {
-                $rss = new \SimpleXMLElement('http://eliteprospects.com/rss_player_stats2.php?player=' . $p->eliteprospectsid, 0, true);
-                foreach ($rss->xpath('channel/item') as $item) {
-                    $p->epstats = (string) $item->description;
-                    break;
-                }
-            }
 
             $p->tstamp = time();
             $savedPlayer = $p->save();

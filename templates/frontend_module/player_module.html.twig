@@ -170,11 +170,32 @@
     </div>
   </div>
 
-  <div class="my-28 career-stats">
-    <h3 class="text-steelgreen font-bold text-5xl uppercase font-headline">Karriere</h3>
-    <div class="sm:w-4/5 mx-auto relative my-8 max-w-full overflow-auto">
-      {{ player.epstats is defined ? player.epstats|raw : '' }}
+  {% if player.eliteprospectsid is defined and player.eliteprospectsid > 0 %}
+    {% do csp_source('frame-src', 'https://widget.eliteprospects.com') %}
+    {% set widgetQuery = {
+      playerId: player.eliteprospectsid,
+      gameLimit: 5,
+      viewMode: 'seasons',
+      showSummary: 'false',
+      measurementUnit: 'metric',
+      height: 400,
+      backgroundColor: '#ffffff',
+      textColor: '#000000',
+      tableBackgroundColor: '#FFFFFF',
+      headerTextColor: '#046a38',
+      nameTextColor: '#0D73A6',
+      accentColor: '#0D2F49',
+      theme: 'light',
+      font: 'font-inter'
+    } %}
+    {% set playerName = (player.firstname|default('') ~ ' ' ~ player.lastname|default(''))|trim %}
+    <div class="my-28 career-stats">
+      <h3 class="text-steelgreen font-bold text-5xl uppercase font-headline">Karriere</h3>
+      <div class="sm:w-4/5 mx-auto relative my-8">
+        <iframe src="https://widget.eliteprospects.com/embed/player?{{ widgetQuery|url_encode }}" title="Karrierestatistik von {{ playerName }}" width="100%" height="400" frameborder="0" loading="lazy"></iframe>
+        <p>Source: <a href="https://www.eliteprospects.com/player/{{ player.eliteprospectsid }}/{{ player.alias|default('')|url_encode }}" target="_blank" rel="noopener noreferrer">{{ playerName }}</a> @ Elite Prospects</p>
+      </div>
     </div>
-  </div>
+  {% endif %}
 </div>
 {% endblock %}
