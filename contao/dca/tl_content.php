@@ -355,4 +355,4 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['adcalcConfig'] = array(
 	'sql'            => "mediumtext NULL",
 );
 
-$GLOBALS['TL_DCA']['tl_content']['palettes']['business_ad_calculator'] = '{type_legend},type,headline;{text_legend},text;{adcalc_legend},businessLabel,adcalcConfig;{template_legend:hide},customTpl;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop';
+$GLOBALS['TL_DCA']['tl_content']['palettes']['business_ad_calculator'] = '{type_legend},type,headline;{adcalc_legend},businessLabel,adcalcConfig;{template_legend:hide},customTpl;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop';

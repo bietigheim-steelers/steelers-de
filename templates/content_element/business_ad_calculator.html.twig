@@ -11,10 +11,9 @@
 #}
 {% extends '@Contao/content_element/_base.html.twig' %}
 {% use '@Contao/component/_headline.html.twig' %}
-{% use '@Contao/component/_rich_text.html.twig' %}
 
 {% block inner %}
-    {% if label or headline.text|default or text|default %}
+    {% if label or headline.text|default %}
         <div class="flex items-start justify-between gap-4 md:gap-10 mb-12 sm:mb-14 md:mb-16 lg:mb-20 flex-col md:flex-row max-w-125 md:max-w-full" data-section-title>
             <div class="md:max-w-170 w-full">
                 {% if label %}
@@ -36,15 +35,6 @@
                     {% endwith %}
                 {% endif %}
             </div>
-
-            {% if text|default %}
-                {% with {text, attributes: attrs()
-                    .addClass('md:max-w-115 w-full text-base sm:text-lg text-paragraph_black')
-                    .set('data-content')
-                } %}
-                    {{ block('rich_text_component') }}
-                {% endwith %}
-            {% endif %}
         </div>
     {% endif %}
 

@@ -121,7 +121,6 @@ JSON;
         $steps = \is_array($config['steps'] ?? null) ? $config['steps'] : [];
         $info = \is_array($config['info'] ?? null) ? $config['info'] : [];
 
-        $template->set('text', $model->text ?: '');
         $template->set('label', trim((string) $model->businessLabel));
         $template->set('products', $products);
         $template->set('audience', max(0, (int) ($config['audience'] ?? 0)));
