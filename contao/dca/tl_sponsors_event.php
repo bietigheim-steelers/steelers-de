@@ -185,12 +185,12 @@ $GLOBALS['TL_DCA']['tl_sponsors_event'] = [
             'inputType' => 'textarea',
             // decodeEntities wie beim Textfeld des Notification Centers: gespeichert
             // wird genau der eingegebene Rohtext.
-            'eval'      => ['rte' => false, 'decodeEntities' => true, 'tl_class' => 'clr'],
+            'eval'      => ['decodeEntities' => true, 'tl_class' => 'clr'],
             'sql'       => "text NULL",
         ],
         'notes' => [
             'inputType' => 'textarea',
-            'eval'      => ['rte' => false, 'tl_class' => 'clr'],
+            'eval'      => ['tl_class' => 'clr'],
             'sql'       => "text NULL",
         ],
         'addImage' => [
