@@ -33,3 +33,5 @@ parameters:
   # Hinweis: Die Werte werden zu einer DSN zusammengesetzt. Enthaelt das
   # Secret Sonderzeichen (: @ / ? # %), muss es URL-kodiert werden,
   # ein % zusaetzlich als %% geschrieben werden.
+
+  matchcenter_api_url: ""

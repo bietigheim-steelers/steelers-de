@@ -32,7 +32,7 @@ class GameSerializer
     public function serialize(Games $game): array
     {
         $round = (int) $game->round;
-        $start = $this->startTimestamp($game);
+        $start = self::startFrom((int) $game->gamedate, (string) $game->gametime);
         $hasScore = $game->homescore !== null && $game->awayscore !== null;
 
         $tickets = null;
@@ -70,10 +70,9 @@ class GameSerializer
      * dann liegt der Beginn 1–2 Stunden zu spaet). Das Feld `gametime` ("19:30") ist in beiden Faellen
      * richtig und entscheidet, welche Variante vorliegt.
      */
-    private function startTimestamp(Games $game): int
+    public static function startFrom(int $ts, string $gametime): int
     {
-        $ts = (int) $game->gamedate;
-        if ($ts === 0 || !preg_match('/^(\d{1,2}):(\d{2})$/', trim((string) $game->gametime), $m)) {
+        if ($ts === 0 || !preg_match('/^(\d{1,2}):(\d{2})$/', trim($gametime), $m)) {
             return $ts;
         }
 

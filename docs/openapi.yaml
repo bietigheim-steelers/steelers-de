@@ -234,6 +234,28 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/Game' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /games/{id}/matchcenter:
+    get:
+      tags: [Spielbetrieb]
+      summary: Live-Daten eines Spiels (Aufstellungen, Tore, Statistik)
+      operationId: getMatchcenter
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Matchcenter' }
+        '304': { $ref: '#/components/responses/NotModified' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /standings:
     get:
       tags: [Spielbetrieb]
@@ -643,6 +665,106 @@ components:
           properties:
             eventimUrl: { type: string, format: uri, nullable: true }
             magentaUrl: { type: string, format: uri, nullable: true }
+    Matchcenter:
+      type: object
+      required: [gameId, updatedAt, state, home, away, goals]
+      properties:
+        gameId: { type: integer }
+        updatedAt: { type: string, format: date-time, description: Letzte inhaltliche Änderung. }
+        state: { type: string, enum: [pre, live, finished] }
+        periodLabel: { type: string, nullable: true, description: 'Anzeigetext der Quelle, z. B. `Beendet`.' }
+        score:
+          type: object
+          nullable: true
+          properties: { home: { type: integer }, away: { type: integer } }
+        venue: { type: string, nullable: true }
+        attendance: { type: integer, nullable: true }
+        home: { $ref: '#/components/schemas/MatchcenterTeam' }
+        away: { $ref: '#/components/schemas/MatchcenterTeam' }
+        goals:
+          type: array
+          description: Nur Tore der Drittel 1–3.
+          items:
+            type: object
+            properties:
+              period: { type: integer }
+              time: { type: string, nullable: true, description: 'Zeitangabe der Quelle (`mm:ss`), vermutlich die Restzeit im Drittel.' }
+              score: { type: string, description: 'Stand nach dem Tor, z. B. `2:1`.' }
+              team: { type: string, nullable: true, enum: [home, away] }
+              scorer:
+                type: object
+                properties: { number: { type: integer, nullable: true }, firstname: { type: string, nullable: true }, lastname: { type: string, nullable: true }, playerId: { type: integer, nullable: true } }
+        gameStats:
+          type: object
+          nullable: true
+          description: |
+            Je `home`/`away`: `shotsOnGoal`, `shotsOnGoalByPeriod[]`, `faceoffsWon`, `faceoffPercentage`,
+            `powerplayGoals`, `powerplayPercentage`, `penaltyMinutes`.
+          additionalProperties: { type: object }
+        referees:
+          type: array
+          items: { type: object, properties: { name: { type: string, nullable: true }, number: { type: integer, nullable: true }, image: { type: string, nullable: true } } }
+        otherGames:
+          type: array
+          description: Spiele des Spieltags.
+          items: { type: object, properties: { home: { type: string, nullable: true }, away: { type: string, nullable: true }, score: { type: string, nullable: true }, status: { type: string, nullable: true } } }
+        standings:
+          type: array
+          description: '`rank`, `name`, `logo`, `games`, `goalsFor`, `goalsAgainst`, `goalDifference`, `points`, `pointsPerGame`.'
+          items: { type: object }
+        nextGames:
+          type: array
+          items: { type: object, properties: { home: { type: string, nullable: true }, away: { type: string, nullable: true }, time: { type: string, nullable: true } } }
+        leagueTopScorers:
+          type: array
+          description: '`name`, `image`, `teamLogo`, `games`, `goals`, `assists`, `points`.'
+          items: { type: object }
+    MatchcenterTeam:
+      type: object
+      properties:
+        name: { type: string, nullable: true }
+        shortName: { type: string, nullable: true }
+        logo: { type: string, nullable: true }
+        color: { type: string, nullable: true }
+        coach:
+          type: object
+          nullable: true
+          properties: { name: { type: string, nullable: true }, image: { type: string, nullable: true } }
+        startingSix:
+          type: array
+          items:
+            type: object
+            properties: { number: { type: integer, nullable: true }, numberLabel: { type: string, nullable: true }, name: { type: string, nullable: true }, image: { type: string, nullable: true }, playerId: { type: integer, nullable: true } }
+        lineup:
+          type: object
+          properties:
+            lines:
+              type: array
+              items:
+                type: object
+                properties:
+                  line: { type: integer }
+                  forwards: { type: array, items: { $ref: '#/components/schemas/LineupPlayer' } }
+                  defense: { type: array, items: { $ref: '#/components/schemas/LineupPlayer' } }
+            goalies: { type: array, items: { $ref: '#/components/schemas/LineupPlayer' } }
+        topScorer:
+          type: object
+          nullable: true
+          description: '`number`, `firstname`, `lastname`, `position`, `image`, `games`, `goals`, `assists`, `points`, `penaltyMinutes`, `playerId`.'
+        goalie:
+          type: object
+          nullable: true
+          description: '`number`, `firstname`, `lastname`, `image`, `games`, `timePlayed`, `shotsAgainst`, `savePercentage`, `goalsAgainstAverage`, `shutouts`, `playerId`.'
+        season:
+          type: object
+          description: |
+            Saisonwerte: `rank`, `games`, `points`, `wins`, `overtimeWins`, `overtimeLosses`, `losses`,
+            `goalsFor(PerGame)`, `goalsAgainst(PerGame)`, `penaltyMinutes(PerGame)`, `shotsOnGoal`,
+            `powerplayGoals`, `powerplays`, `powerplayPercentage`, `penaltyKills`, `penaltyKillPercentage`,
+            `averageAttendance`.
+    LineupPlayer:
+      type: object
+      properties: { number: { type: integer, nullable: true }, firstname: { type: string, nullable: true }, lastname: { type: string }, playerId: { type: integer, nullable: true } }
     StandingsRow:
       type: object
       required: [rank, team, games, points]

@@ -132,6 +132,11 @@ app_api_games_detail:
   path: /api/v1/games/{id}
   methods: GET
   requirements: { id: '\d+' }
+app_api_games_matchcenter:
+  controller: App\Controller\Api\MatchcenterController::detail
+  path: /api/v1/games/{id}/matchcenter
+  methods: GET
+  requirements: { id: '\d+' }
 app_api_standings:
   controller: App\Controller\Api\StandingsController::list
   path: /api/v1/standings

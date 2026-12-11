@@ -142,6 +142,13 @@ services:
     arguments:
       $rolesClaim: "https://steelers.de/roles"
 
+  # --- Matchcenter: Live-Spieldaten fuer die App -----------------------------
+  # Abgefragt wird nur vom Cronjob, siehe App\Matchcenter\PollSchedule. Die Adresse steht als
+  # matchcenter_api_url in config/parameters.yml (nicht im Git).
+  App\Matchcenter\MatchcenterClient:
+    arguments:
+      $url: "%matchcenter_api_url%"
+
 twig:
   globals:
     project_dir: "%kernel.project_dir%"

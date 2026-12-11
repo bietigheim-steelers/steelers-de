@@ -322,14 +322,28 @@ Felder siehe `openapi.yaml`; hier das Verhalten und die Eigenheiten der Daten.
   letzten), `status` (`upcoming|live|finished`), `team` (Team-ID), `from`, `to` (`YYYY-MM-DD`).
 - Sortierung: immer **aufsteigend** nach Beginn.
 - `status`: `finished` sobald der Import das Spiel beendet hat; ohne dieses Flag gilt ein Spiel bis 4 Stunden
-  nach Beginn als `live`. Es gibt **keine Live-Tore** und keinen Liveticker. Während `live` kann das
-  Ergebnis veraltet oder `null` sein.
+  nach Beginn als `live`. Bei Spielen mit Matchcenter-Daten kommen Stand und Status während und kurz nach
+  dem Spiel von dort; sonst kann das Ergebnis während `live` veraltet oder `null` sein.
 - `homeScore`/`awayScore`/`resultType`/`periodScores` sind erst mit Ergebnis gesetzt. `resultType`:
   `regulation`, `overtime` (n. V.), `shootout` (n. P.), `awarded` (Spielwertung).
 - `home`/`away` sind Team-Objekte (`id`, `name`, `shortName`, `city`, `logo?`). **`Team.id` ist die
   rundenübergreifende `tilastotid`**, nicht eine Datenbank-ID.
 - `tickets.eventimUrl` / `magentaUrl` sind Links (Ticketkauf bzw. Streaming); jeweils einzeln `null`.
 - Die Startzeit ist serverseitig bereinigt; so anzeigen, wie geliefert.
+
+### Matchcenter – `GET /games/{id}/matchcenter`
+
+Aufstellungen, Starting Six, Tore, Spielstatistik, Schiedsrichter, Teamvergleich und die anderen Spiele des
+Spieltags (Schema `Matchcenter` in `openapi.yaml`).
+
+- Nur für Steelers-Spiele. `404`, solange keine Daten vorliegen (frühestens etwa 24 h vor Spielbeginn).
+- `state`: `pre`, `live`, `finished`. `score` und `gameStats` sind bei `pre` `null`.
+- `startingSix` und `lineup.lines` sind leer, bis sie eingetragen sind (ab etwa 2 h vor Beginn abgefragt).
+- `playerId` ist bei eigenen Spielern die ID aus `/players`, sonst `null`.
+- **Abfrageintervall:** nur solange die Ansicht offen ist, im Takt von `max-age` (live 20 s, vorher 60 s,
+  nach Abschluss 1 h), immer mit `If-None-Match`. Der Server selbst aktualisiert höchstens einmal pro Minute.
+- Nicht enthalten: Spieluhr, Strafenliste, Vorlagen und die Torschützen in Verlängerung/Penaltyschießen
+  (der Stand `score` stimmt trotzdem).
 
 ### Tabelle – `GET /standings`
 
@@ -440,7 +454,7 @@ Noch **nicht** implementiert, aber die App sollte darauf vorbereitet werden:
 ## 10. Bekannte Eigenheiten und offene Punkte
 
 - **Teaser-Länge** bei News (siehe Abschnitt 5) – App kürzt selbst.
-- **Kein Live-Ticker.** Ergebnis-/Statuswechsel kommen mit dem Import, nicht sekundengenau.
+- **Kein sekundengenauer Ticker.** Live-Daten (Matchcenter) sind bis zu etwa einer Minute alt.
 - **Aktuelle Runde** für Spiele und Tabelle bestimmt der Server aus dem nächsten Spiel. Gibt es mehrere
   Ligen/Runden, muss die App `round` explizit setzen können (noch kein `/rounds`-Endpunkt).
 - **Lokale Entwicklung:** Dort fehlen die Bilddateien, deshalb sind Bilder `null`. Die App muss mit

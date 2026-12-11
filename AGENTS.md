@@ -908,6 +908,19 @@ tor-steelers.png`, unterer Rand von `stand-erstes-drittel.png` / `sieg-steelers.
 
 **Ausrollen:** `contao:migrate --migrations-only` (`GamedayMigration`). Tests: `tests/Gameday/`.
 
+## Matchcenter (Live-Spieldaten für die App)
+
+Zweite Datenquelle neben Holema. Die Adresse steht als `matchcenter_api_url` in `config/parameters.yml`
+(nicht in den Quellcode schreiben), angehängt wird `/{id}` mit `tl_tilastot_client_games.id` (nur Holema-Runden). Code in `src/Matchcenter/`, Tests in `tests/Matchcenter/`.
+
+- Nur `MatchcenterCron` (minütlich) und `app:matchcenter:fetch <id>` fragen die fremde API an.
+  `GET /api/v1/games/{id}/matchcenter` und `/games` lesen ausschließlich aus `tl_matchcenter`.
+- Die Abfragefenster stehen in `PollSchedule`; außerhalb davon wird nichts angefragt.
+- Der Stand wird nicht in die Spieltabelle geschrieben (der Holema-Import würde ihn überschreiben),
+  `MatchcenterOverlay` legt ihn beim Ausliefern darüber.
+- Voraussetzung auf dem Server: Crontab `* * * * * … vendor/bin/contao-console contao:cron`. Contaos
+  Web-Cron läuft bei reinen API-Zugriffen nicht.
+
 ## Backend-Menügruppen
 
 `contao/config/config.php` fügt direkt unter _Inhalte_ zwei eigene Gruppen ein (Contao kennt keine
