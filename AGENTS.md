@@ -947,3 +947,38 @@ entsteht durch Eintippen, es gibt keine feste Liste. Titel enthalten nur noch �
   Trennern (`-`/`–`) in Kategorie und Rest; Titel mit nur einem Trenner und der Alias bleiben unverändert.
 - Ausrollen: `contao:migrate --migrations-only`. Nicht in der Vorschau geprüft: ob `datalist` im
   Textfeld die Vorschläge anzeigt und ob die Gruppenüberschriften die Kategorie zeigen – lokal ansehen.
+
+## News-Push (App, Firebase Cloud Messaging)
+
+Neu sichtbare News lösen einen Push an das FCM-Topic `news` aus. Contao feuert kein Ereignis, wenn
+„Anzeigen ab“ erreicht wird – deshalb pollt `App\Push\NewsPushCron` (minütlich) und
+`App\Push\NewsPushSender` sucht News mit `published`, `start`/`stop` im Fenster und
+`push_sent_at IS NULL`.
+
+- **Altersgrenze:** nur News, deren Datum bzw. „Anzeigen ab“ (der spätere Wert) höchstens 6 Stunden zurückliegt.
+- **Ausgeschlossen:** Archiv 7 (Videoportal), konfiguriert als `$excludedArchives` in `config/services.yml`.
+- **Doppelversand:** `push_sent_at` wird vor dem Senden atomar gesetzt; scheitert FCM, wird es auf `NULL`
+  zurückgesetzt und der nächste Lauf versucht es erneut (solange die Altersgrenze nicht greift). Fehler stehen im Log.
+- **Kategorien (hierarchisch):** Topic `news` = alle News, `news_category_<id>` je Kategorie
+  (`NewsPushSender::categoryTopic`). Gesendet wird per FCM-Bedingung an `news` plus die Topics der News-Kategorien
+  **und aller Vorfahren** (`tl_news_category.pid`): wer „1. Mannschaft“ abonniert, bekommt auch deren Unterkategorien.
+  Die Bedingung stellt Geräte mit mehreren passenden Abos nur einmal zu (max. 5 Topics je Bedingung, darüber mehrere
+  Nachrichten). Die App holt den Baum über `GET /api/v1/news/categories` und abonniert entweder `news` **oder** Kategorie-Topics.
+  News ohne Kategorie erreichen nur `news`. Verschiebt man eine Kategorie im Baum, gilt das sofort für neue Pushes.
+- **Geräte-Registrierung:** `POST /api/v1/devices` / `DELETE /api/v1/devices/{token}`
+  (`App\Controller\Api\DevicesController`, `App\Push\DeviceRegistry`). Die App schickt nur Token und Topics;
+  der Server abonniert sie über die Instance-ID-API von FCM (`FcmClient::subscribe`, Auth wie beim Senden). Erlaubt sind
+  `news`, `games`, `results` und `news_category_<id>` (nur veröffentlichte Kategorien). Gespeichert wird der Soll-Stand
+  je Token in `tl_app_device` (nur DCA), damit ein erneutes Registrieren nur die Differenz bei FCM ändert.
+  Rate-Limit 30 Anfragen/15 min je IP; ohne FCM-Parameter antwortet die API mit 503. `games` und `results` werden nur
+  abonniert, gesendet wird dafür noch nichts.
+- **Payload:** `notification.title` = Überschrift, `notification.body` = Teaser (ohne HTML, max. 180 Zeichen),
+  `data.newsId`. Auth per OAuth-Token aus der Service-Account-JSON (`google/auth`, Token im `cache.app`).
+- **Parameter** (`config/parameters.yml`, nicht im Git, **vor dem Deploy** anlegen): `fcm_project_id`,
+  `fcm_service_account_file` (absoluter Pfad, außerhalb von `public/`, nicht im Git). Leer = es wird nichts gesendet.
+- **Ausrollen:** Die Spalte `push_sent_at` entsteht allein über das DCA (`contao/dca/tl_news.php`), keine Migration.
+  Den Altbestand schützt die Altersgrenze von 6 Stunden; News aus den letzten 6 Stunden vor dem ersten Deploy
+  könnten einmalig einen Push auslösen – falls nötig direkt nach dem Anlegen der Spalte
+  `UPDATE tl_news SET push_sent_at = NOW()` ausführen. Dazu Crontab für `contao:cron` (siehe Matchcenter).
+- Nicht gegen FCM getestet (kein Zugang lokal); lokal läuft PHP 8.3, `composer.lock` wurde mit
+  `--ignore-platform-req=php` aktualisiert.

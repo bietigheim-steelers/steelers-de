@@ -5,6 +5,7 @@ namespace App\Controller\Api;
 use App\Api\ApiResponder;
 use App\Api\ContentFormatter;
 use App\Api\ImageUrlBuilder;
+use App\Push\NewsPushSender;
 use Codefog\NewsCategoriesBundle\Model\NewsCategoryModel;
 use Contao\CoreBundle\Framework\ContaoFramework;
 use Contao\CoreBundle\Routing\ContentUrlGenerator;
@@ -74,6 +75,28 @@ class NewsController extends AbstractApiController
         }
 
         return $this->responder->json($request, $items, ['page' => $page, 'perPage' => $perPage, 'total' => $total], 120);
+    }
+
+    /**
+     * Kategoriebaum fuer die Push-Einstellungen der App. Wer eine Kategorie abonniert (`topic`),
+     * bekommt auch alles darunter; der Server ergaenzt beim Senden die Vorfahren.
+     */
+    public function categories(Request $request): Response
+    {
+        $this->boot();
+
+        $items = [];
+        foreach (NewsCategoryModel::findBy(["published='1'"], [], ['order' => 'sorting']) ?? [] as $category) {
+            $items[] = [
+                'id' => (int) $category->id,
+                'parentId' => $category->pid ? (int) $category->pid : null,
+                'title' => $category->getTitle(),
+                'alias' => $category->getAlias(),
+                'topic' => NewsPushSender::categoryTopic((int) $category->id),
+            ];
+        }
+
+        return $this->responder->json($request, $items, ['allTopic' => NewsPushSender::TOPIC_ALL], 300);
     }
 
     public function detail(Request $request, int $id): Response

@@ -13,6 +13,11 @@ $GLOBALS['TL_DCA']['tl_news']['fields']['game_id'] = array(
   'sql'                     => "int(10) unsigned NOT NULL default '0'"
 );
 
+// Zeitpunkt des App-Push (App\Push\NewsPushSender); NULL = noch nicht gesendet.
+$GLOBALS['TL_DCA']['tl_news']['fields']['push_sent_at'] = array(
+  'sql'                     => "datetime NULL default NULL"
+);
+
 $GLOBALS['TL_DCA']['tl_news']['palettes']['default'] = str_replace(
   '{date_legend}',
   '{game_legend},game_id;{date_legend}',

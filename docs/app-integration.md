@@ -18,7 +18,7 @@ steelers.de zusammenarbeitet. Es ist so geschrieben, dass man die App **allein d
 |---|---|
 | Daten-Endpunkte `/news /games /standings /players /partners` | fertig, lokal getestet, in `main` |
 | App-Aufbau `/app/config`, `/app/screens/{key}` und Backend-Bereich „App“ | fertig und lokal getestet, **noch nicht ausgerollt** (braucht auf dem Server die Migration `contao:migrate --migrations-only` und danach Pflege im Backend) |
-| Push (`/devices`, FCM-Versand) | **noch nicht gebaut** (nur Spezifikation) |
+| Push (`/devices`, FCM-Versand für News) | gebaut, ungetestet gegen FCM (`games`/`results` werden noch nicht gesendet) |
 
 Solange `/app/*` auf dem Zielserver fehlt, antwortet es mit `404`; die App fällt dann auf ihre eingebaute
 Standardkonfiguration zurück (Abschnitt 3).
@@ -414,8 +414,10 @@ Noch **nicht** implementiert, aber die App sollte darauf vorbereitet werden:
 
 - **Firebase Cloud Messaging** für iOS (über APNs) und Android (`firebase_messaging`).
 - Geplante Endpunkte (siehe `openapi.yaml`): `POST /devices` (FCM-Token, `platform`, `topics`, `appVersion`)
-  und `DELETE /devices/{token}`. Heute antworten sie mit `404`. Die App darf Aufrufe vorbereiten, muss aber
-  einen Fehlschlag verkraften.
+  und `DELETE /devices/{token}`. Antworten: 200/201, `422` bei ungültigem Token/Topic, `503`, solange Push am Server nicht eingerichtet ist.
+  Die App muss einen Fehlschlag verkraften.
+- Zusätzlich Topics `news_category_<id>` je News-Kategorie (Baum: `GET /news/categories`; eine Kategorie schließt
+  alle Unterkategorien ein, `news` und Kategorien nicht mischen).
 - Geplante Topics: `news` (neue Meldung), `games` (Spielbeginn), `results` (Endergebnis). Nutzer schalten sie
   in den Einstellungen der App ein und aus; Standard: alle an, aber die Berechtigung erst bei passender
   Gelegenheit erfragen, nicht beim ersten Start.

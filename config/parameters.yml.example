@@ -35,3 +35,8 @@ parameters:
   # ein % zusaetzlich als %% geschrieben werden.
 
   matchcenter_api_url: ""
+
+  # News-Push ueber Firebase Cloud Messaging (App\Push\NewsPushSender):
+  # Projekt-ID und absoluter Pfad zur Service-Account-JSON. Leer = kein Push.
+  fcm_project_id: ""
+  fcm_service_account_file: ""

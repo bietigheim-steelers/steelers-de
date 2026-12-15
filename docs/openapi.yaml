@@ -26,7 +26,7 @@ info:
        ausschließlich fertige Blöcke.
 
     **Umsetzungsstand:** `/news`, `/games`, `/standings`, `/players` und `/partners` sind in Contao
-    umgesetzt (Phase 1). `/app/*` (Phase 2) und `/devices` (Phase 3) sind noch Spezifikation.
+    umgesetzt (Phase 1). `/devices` (Push) ist ebenfalls umgesetzt; `/app/*` (Phase 2) ist noch Spezifikation.
     Die Parameter `perPage` (max. 50) und `since` gibt es nur bei `/news`.
   contact:
     name: Bietigheim Steelers
@@ -93,6 +93,42 @@ paths:
         '304': { $ref: '#/components/responses/NotModified' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
+  /news/categories:
+    get:
+      tags: [News]
+      summary: News-Kategorien (Baum) für die Push-Einstellungen
+      description: |
+        Flache Liste mit `parentId`, in Backend-Reihenfolge. Jede Kategorie hat ein FCM-`topic`.
+        Wer es abonniert, bekommt Pushes für die Kategorie **und alles darunter** (der Server sendet
+        zusätzlich an die Topics aller Vorfahren). `meta.allTopic` bekommt jede News; die App
+        abonniert entweder dieses oder eine Auswahl an Kategorie-Topics, nicht beides.
+        News ohne Kategorie erreichen nur `allTopic`.
+      operationId: listNewsCategories
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, parentId, title, alias, topic]
+                      properties:
+                        id: { type: integer }
+                        parentId: { type: integer, nullable: true }
+                        title: { type: string }
+                        alias: { type: string }
+                        topic: { type: string, example: news_category_12 }
+                  meta:
+                    type: object
+                    properties:
+                      allTopic: { type: string, example: news }
+        '304': { $ref: '#/components/responses/NotModified' }
   /news/{id}:
     get:
       tags: [News]
@@ -1168,16 +1204,20 @@ components:
         token:
           type: string
           description: FCM-Registrierungstoken.
-          maxLength: 4096
+          maxLength: 255
         platform:
           type: string
           enum: [ios, android]
         topics:
           type: array
-          description: Gewünschte Benachrichtigungs-Kanäle. Weggelassen = alle.
+          description: |
+            Gewünschte Topics. Kanäle `news` (alle News), `games`, `results` sowie je News-Kategorie
+            `news_category_<id>` (Liste: `GET /news/categories`). Eine Kategorie schließt alle
+            Unterkategorien ein. `news` und Kategorien nicht mischen: `news` liefert ohnehin alles.
+            Weggelassen = `news`, `games`, `results`; leere Liste = keine Benachrichtigungen.
           items:
             type: string
-            enum: [news, games, results]
+            pattern: '^(news|games|results|news_category_\d+)$'
           uniqueItems: true
         appVersion: { type: string, example: 1.0.3 }
         locale: { type: string, example: de-DE }

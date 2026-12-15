@@ -149,6 +149,28 @@ services:
     arguments:
       $url: "%matchcenter_api_url%"
 
+  # --- News-Push (FCM) --------------------------------------------------------
+  # Projekt-ID und Pfad zur Service-Account-JSON stehen als fcm_* in config/parameters.yml
+  # (nicht im Git, die JSON-Datei ausserhalb von public/ ablegen). Beide muessen vor dem
+  # Deploy als Parameter existieren; leer = es wird nichts gesendet.
+  # News aus excludedArchives (7 = Videoportal) loesen nie einen Push aus.
+  App\Push\FcmClient:
+    arguments:
+      $cache: "@cache.app"
+      $projectId: "%fcm_project_id%"
+      $serviceAccountFile: "%fcm_service_account_file%"
+
+  App\Push\NewsPushSender:
+    arguments:
+      $excludedArchives: [7]
+
+  # Schreibende Push-Registrierung (POST/DELETE /api/v1/devices): je IP begrenzt.
+  app.device_limiter:
+    class: Symfony\Component\RateLimiter\RateLimiterFactory
+    arguments:
+      - { id: app_device, policy: sliding_window, limit: 30, interval: "15 minutes" }
+      - "@app.rate_limiter_storage"
+
 twig:
   globals:
     project_dir: "%kernel.project_dir%"
