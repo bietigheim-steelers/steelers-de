@@ -45,7 +45,7 @@ class DevicesController
         $token = $body['token'] ?? null;
         $platform = $body['platform'] ?? null;
         if (!\is_string($token) || !preg_match('/^[A-Za-z0-9:_\-]{1,255}$/', $token)) {
-            return $this->responder->error(422, 'validation_error', 'Ungültiges Token.');
+            return $this->responder->error(422, 'validation_error', 'Ungültige Geräte-ID.');
         }
         if (!\is_string($platform) || !\in_array($platform, DeviceRegistry::PLATFORMS, true)) {
             return $this->responder->error(422, 'validation_error', 'Ungültige Plattform.');
@@ -66,7 +66,7 @@ class DevicesController
                 \is_string($body['locale'] ?? null) ? $body['locale'] : '',
             );
         } catch (InvalidDeviceTokenException) {
-            return $this->responder->error(422, 'validation_error', 'FCM kennt dieses Token nicht.');
+            return $this->responder->error(422, 'validation_error', 'FCM kennt diese Geräte-ID nicht.');
         } catch (\Throwable $e) {
             $this->logger->error('Device registration failed: '.$e->getMessage());
 

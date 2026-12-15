@@ -966,8 +966,9 @@ Neu sichtbare News lösen einen Push an das FCM-Topic `news` aus. Contao feuert 
   Nachrichten). Die App holt den Baum über `GET /api/v1/news/categories` und abonniert entweder `news` **oder** Kategorie-Topics.
   News ohne Kategorie erreichen nur `news`. Verschiebt man eine Kategorie im Baum, gilt das sofort für neue Pushes.
 - **Geräte-Registrierung:** `POST /api/v1/devices` / `DELETE /api/v1/devices/{token}`
-  (`App\Controller\Api\DevicesController`, `App\Push\DeviceRegistry`). Die App schickt nur Token und Topics;
-  der Server abonniert sie über die Instance-ID-API von FCM (`FcmClient::subscribe`, Auth wie beim Senden). Erlaubt sind
+  (`App\Controller\Api\DevicesController`, `App\Push\DeviceRegistry`). `{token}` ist die Firebase Installation ID (FID)
+  der App; ein klassisches FCM-Token geht auch. Die App schickt nur FID und Topics;
+  der Server abonniert sie über die FCM-v1-API `registrations/{id}/topicSubscriptions` (`FcmClient::subscribe`, Auth wie beim Senden; 409 = Abo besteht schon, 404 = ID unbekannt; die alte Instance-ID-API läuft 2027 aus). Eine neue FID startet ohne Abos, die App registriert sich dann komplett neu; verwaiste alte FIDs bleiben in `tl_app_device` stehen. Erlaubt sind
   `news`, `games`, `results` und `news_category_<id>` (nur veröffentlichte Kategorien). Gespeichert wird der Soll-Stand
   je Token in `tl_app_device` (nur DCA), damit ein erneutes Registrieren nur die Differenz bei FCM ändert.
   Rate-Limit 30 Anfragen/15 min je IP; ohne FCM-Parameter antwortet die API mit 503. `games` und `results` werden nur

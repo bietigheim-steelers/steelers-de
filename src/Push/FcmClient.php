@@ -11,7 +11,9 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
  * Duenner Client fuer Firebase Cloud Messaging: Nachrichten senden (HTTP v1) und
- * Geraete bei Topics an-/abmelden (Instance-ID-API). Auth per OAuth-Token aus der Service-Account-JSON.
+ * Geraete bei Topics an-/abmelden (FCM-v1-API topicSubscriptions). Geraete werden ueber ihre Firebase
+ * Installation ID (FID) angesprochen; die API akzeptiert auch klassische Registrierungstoken.
+ * Auth per OAuth-Token aus der Service-Account-JSON.
  *
  * Ist projectId oder serviceAccountFile leer, ist isConfigured() false und es darf nichts aufgerufen werden.
  */
@@ -58,7 +60,7 @@ class FcmClient
      */
     public function subscribe(string $deviceToken, string $topic): void
     {
-        $this->manageTopic('batchAdd', $deviceToken, $topic);
+        $this->manageTopic('POST', $deviceToken, $topic);
     }
 
     /**
@@ -66,33 +68,37 @@ class FcmClient
      */
     public function unsubscribe(string $deviceToken, string $topic): void
     {
-        $this->manageTopic('batchRemove', $deviceToken, $topic);
+        $this->manageTopic('DELETE', $deviceToken, $topic);
     }
 
-    private function manageTopic(string $action, string $deviceToken, string $topic): void
+    private function manageTopic(string $method, string $deviceId, string $topic): void
     {
-        $response = $this->httpClient->request('POST', 'https://iid.googleapis.com/iid/v1:'.$action, [
+        $base = sprintf(
+            'https://fcm.googleapis.com/v1/projects/%s/registrations/%s/topicSubscriptions',
+            rawurlencode($this->projectId),
+            rawurlencode($deviceId)
+        );
+        $url = 'POST' === $method ? $base.'?topicName='.rawurlencode($topic) : $base.'/'.rawurlencode($topic);
+
+        $response = $this->httpClient->request($method, $url, [
             'timeout' => self::TIMEOUT,
-            'headers' => [
-                'Authorization' => 'Bearer '.$this->getAccessToken(),
-                'access_token_auth' => 'true',
-            ],
-            'json' => ['to' => '/topics/'.$topic, 'registration_tokens' => [$deviceToken]],
+            'headers' => ['Authorization' => 'Bearer '.$this->getAccessToken()],
+            'json' => new \stdClass(),
         ]);
 
-        if ($response->getStatusCode() >= 400) {
-            throw new \RuntimeException(sprintf('FCM topic %s answered %d: %s', $action, $response->getStatusCode(), mb_substr($response->getContent(false), 0, 500)));
+        $status = $response->getStatusCode();
+
+        // 409: Abo besteht schon (POST) – gewollt, also Erfolg.
+        if ($status < 400 || (409 === $status && 'POST' === $method)) {
+            return;
         }
 
-        // Je Token ein Eintrag; {} = ok, {"error": "INVALID_ARGUMENT"} = Token unbekannt/ungueltig.
-        $error = $response->toArray(false)['results'][0]['error'] ?? null;
-        if (\is_string($error)) {
-            if (\in_array($error, ['INVALID_ARGUMENT', 'NOT_FOUND'], true)) {
-                throw new InvalidDeviceTokenException($error);
-            }
-
-            throw new \RuntimeException('FCM topic '.$action.' failed: '.$error);
+        // 404: die ID ist bei FCM nicht (mehr) gueltig bzw. das Abo existiert nicht.
+        if (404 === $status) {
+            throw new InvalidDeviceTokenException(mb_substr($response->getContent(false), 0, 200));
         }
+
+        throw new \RuntimeException(sprintf('FCM topic %s answered %d: %s', $method, $status, mb_substr($response->getContent(false), 0, 500)));
     }
 
     private function getAccessToken(): string

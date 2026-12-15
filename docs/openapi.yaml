@@ -447,7 +447,7 @@ paths:
       tags: [Push]
       summary: Gerät registrieren oder aktualisieren
       description: |
-        Idempotent über `token`. Die App ruft dies beim Start, bei Token-Wechsel und bei Änderung der
+        Idempotent über `token`. Die App ruft dies beim Start, bei Wechsel der Installation ID und bei Änderung der
         Benachrichtigungs-Einstellungen auf. Der Server abonniert die Topics bei FCM.
       operationId: registerDevice
       requestBody:
@@ -483,11 +483,11 @@ paths:
         - name: token
           in: path
           required: true
-          description: FCM-Token (URL-kodiert).
+          description: Firebase Installation ID des Geräts (URL-kodiert).
           schema: { type: string }
       responses:
         '204':
-          description: Abgemeldet (auch wenn das Token unbekannt war)
+          description: Abgemeldet (auch wenn die ID unbekannt war)
         '429': { $ref: '#/components/responses/TooManyRequests' }
 components:
   securitySchemes:
@@ -1203,7 +1203,10 @@ components:
       properties:
         token:
           type: string
-          description: FCM-Registrierungstoken.
+          description: |
+            Firebase Installation ID (FID) des Geräts (`firebase_messaging` `register()`/`onRegistered`).
+            Ein klassisches FCM-Registrierungstoken wird ebenfalls akzeptiert. Topic-Abos wandern nicht mit
+            einer neuen FID mit; die App registriert sich daher mit der vollständigen Topic-Liste neu.
           maxLength: 255
         platform:
           type: string
