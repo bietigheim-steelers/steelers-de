@@ -127,10 +127,30 @@ class NewsPushSender
             'condition' => $condition,
             'notification' => [
                 'title' => $this->plain((string) $news['headline']),
-                'body' => $this->teaser((string) $news['teaser']),
+                'body' => $this->body($news),
             ],
             'data' => ['newsId' => (string) $news['id']],
         ]);
+    }
+
+    /**
+     * Text des Pushs: "Kategorie: Teaser" (erste zugewiesene, veroeffentlichte Kategorie).
+     *
+     * @param array<string, mixed> $news
+     */
+    private function body(array $news): string
+    {
+        $teaser = $this->plain((string) $news['teaser']);
+        $category = $this->connection->fetchOne(
+            "SELECT COALESCE(NULLIF(c.frontendTitle, ''), c.title) FROM tl_news_categories nc
+             JOIN tl_news_category c ON c.id = nc.category_id
+             WHERE nc.news_id = ? AND c.published = '1'
+             ORDER BY c.sorting LIMIT 1",
+            [$news['id']]
+        );
+        $prefix = \is_string($category) && '' !== trim($category) ? trim($category).': ' : '';
+
+        return $this->truncate($prefix.$teaser);
     }
 
     /**
@@ -158,10 +178,8 @@ class NewsPushSender
         return array_values($ids);
     }
 
-    private function teaser(string $html): string
+    private function truncate(string $text): string
     {
-        $text = $this->plain($html);
-
         return mb_strlen($text) > self::BODY_LENGTH ? rtrim(mb_substr($text, 0, self::BODY_LENGTH - 1)).'…' : $text;
     }
 
