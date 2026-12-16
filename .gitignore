@@ -51,3 +51,6 @@ dev-docker/db/dumps/*.sql
 
 # Bilder des Spieltagsmagazins (Uploads)
 public/gameday-media
+
+# Kopierte Podcast-Cover
+public/podcast-media

@@ -65,3 +65,10 @@ $GLOBALS['TL_LANG']['FMD']['auction'] = array('Auktion: Höchstgebote', 'Listet 
 $GLOBALS['TL_LANG']['FMD']['ice_plan_module'] = array('Eisplan', 'Zeigt Trainingszeiten, Spiele und Hallenbelegung direkt aus den hochgeladenen Eisplan-PDFs (Eisplan_KW47-2026a.pdf) an.');
 $GLOBALS['TL_LANG']['tl_module']['iceplan_legend'] = 'Eisplan';
 $GLOBALS['TL_LANG']['tl_module']['iceplan_folder'] = array('Ordner mit den Eisplan-PDFs', 'In diesem Ordner werden die wöchentlichen PDFs (Eisplan_KW47-2026a.pdf) hochgeladen. Gibt es mehrere Versionen einer Woche (a, b, c …), zählt die höchste. Es ist kein weiterer Schritt nötig.');
+
+$GLOBALS['TL_LANG']['FMD']['podcast_module'] = array('Podcast', 'Alle Folgen eines Podcasts mit Player, stündlich aus dem RSS-Feed aktualisiert.');
+$GLOBALS['TL_LANG']['tl_module']['podcast_legend'] = 'Podcast';
+$GLOBALS['TL_LANG']['tl_module']['podcastFeedUrl'] = array('Adresse des RSS-Feeds', 'Die Feed-Adresse aus dem Konto beim Podcast-Hoster.');
+$GLOBALS['TL_LANG']['tl_module']['podcastSpotifyUrl'] = array('Link zu Spotify', 'Optional. Wird als Abo-Knopf über der Liste angezeigt.');
+$GLOBALS['TL_LANG']['tl_module']['podcastAppleUrl'] = array('Link zu Apple Podcasts', 'Optional.');
+$GLOBALS['TL_LANG']['tl_module']['podcastAmazonUrl'] = array('Link zu Amazon Music', 'Optional.');

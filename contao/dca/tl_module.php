@@ -156,3 +156,17 @@ $GLOBALS['TL_DCA']['tl_module']['fields']['iceplan_folder'] = array(
 	'sql'                     => "binary(16) NULL"
 );
 $GLOBALS['TL_DCA']['tl_module']['palettes']['ice_plan_module'] = '{title_legend},name,headline,type;{iceplan_legend},iceplan_folder;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},guests,cssID';
+
+// Podcast-Folgen aus einem RSS-Feed (siehe App\Controller\FrontendModule\PodcastModule)
+foreach (array('podcastFeedUrl' => true, 'podcastSpotifyUrl' => false, 'podcastAppleUrl' => false, 'podcastAmazonUrl' => false) as $field => $mandatory) {
+	$GLOBALS['TL_DCA']['tl_module']['fields'][$field] = array(
+		'label'                   => &$GLOBALS['TL_LANG']['tl_module'][$field],
+		'exclude'                 => true,
+		'inputType'               => 'text',
+		'eval'                    => array('mandatory' => $mandatory, 'rgxp' => 'url', 'decodeEntities' => true, 'maxlength' => 255, 'tl_class' => 'clr long'),
+		'sql'                     => "varchar(255) NOT NULL default ''"
+	);
+}
+$GLOBALS['TL_DCA']['tl_module']['palettes']['podcast_module'] = '{title_legend},name,headline,type;';
+$GLOBALS['TL_DCA']['tl_module']['palettes']['podcast_module'] .= '{podcast_legend},podcastFeedUrl,podcastSpotifyUrl,podcastAppleUrl,podcastAmazonUrl;';
+$GLOBALS['TL_DCA']['tl_module']['palettes']['podcast_module'] .= '{template_legend:hide},customTpl;{expert_legend:hide},cssID';

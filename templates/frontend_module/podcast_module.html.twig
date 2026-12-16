@@ -1,0 +1,65 @@
+{# Podcast-Folgen (App\Controller\FrontendModule\PodcastModule). Audio wird erst beim Abspielen geladen. #}
+{% macro episode(episode) %}
+  <li class="flex flex-col sm:flex-row gap-4 bg-white shadow-md p-4">
+    {% if episode.image %}
+      <img src="{{ episode.image }}" alt="" width="160" height="160" loading="lazy" class="w-32 h-32 sm:w-40 sm:h-40 object-cover shrink-0">
+    {% endif %}
+    <div class="min-w-0 flex-1">
+      <p class="text-sm text-steelgreen font-bold">
+        {% if episode.date %}{{ episode.date|date('d.m.Y') }}{% endif %}
+        {% if episode.duration >= 60 %}&middot; {{ (episode.duration / 60)|round }} Min.{% endif %}
+      </p>
+      <h3 class="text-xl lg:text-2xl font-bold uppercase leading-tight break-words">{{ episode.title }}</h3>
+      {% if episode.subtitle %}<p class="mt-1">{{ episode.subtitle }}</p>{% endif %}
+      <audio controls preload="none" class="w-full mt-3" aria-label="{{ episode.title }}">
+        <source src="{{ episode.audio }}" type="{{ episode.type }}">
+      </audio>
+      {% if episode.description %}
+        <details class="mt-2">
+          <summary class="cursor-pointer font-bold text-steelgreen">Infos zur Folge</summary>
+          <div class="prose max-w-none mt-2 break-words">{{ episode.description|raw }}</div>
+        </details>
+      {% endif %}
+    </div>
+  </li>
+{% endmacro %}
+
+<div class="defaultcontainer mb-16 {{ cssClass }}"{% if cssId %} id="{{ cssId }}"{% endif %} data-podcast>
+  {% if headline %}
+    <{{ headlineUnit }} class="block-headline headline--small">{{ headline }}</{{ headlineUnit }}>
+  {% endif %}
+
+  {% if platforms %}
+    <ul class="flex flex-wrap gap-3 my-6">
+      {% for name, url in platforms %}
+        <li><a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="inline-block bg-steelgreen hover:bg-steelpogreen text-white font-bold uppercase px-4 py-2">{{ name }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if latest %}
+    <ul class="space-y-4">
+      {% for item in latest %}{{ _self.episode(item) }}{% endfor %}
+    </ul>
+    {% if older %}
+      <details class="mt-4">
+        <summary class="cursor-pointer font-bold uppercase text-steelgreen py-2">Ältere Folgen ({{ older|length }})</summary>
+        <ul class="space-y-4 mt-2">
+          {% for item in older %}{{ _self.episode(item) }}{% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+
+    {# Es spielt immer nur eine Folge. #}
+    <script>
+      document.addEventListener('play', function (event) {
+        if (!event.target.closest('[data-podcast]')) return;
+        document.querySelectorAll('[data-podcast] audio').forEach(function (audio) {
+          if (audio !== event.target) audio.pause();
+        });
+      }, true);
+    </script>
+  {% else %}
+    <p class="my-6">Die Folgen können gerade nicht geladen werden.</p>
+  {% endif %}
+</div>

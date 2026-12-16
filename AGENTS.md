@@ -983,3 +983,15 @@ Neu sichtbare News lösen einen Push an das FCM-Topic `news` aus. Contao feuert 
   `UPDATE tl_news SET push_sent_at = NOW()` ausführen. Dazu Crontab für `contao:cron` (siehe Matchcenter).
 - Nicht gegen FCM getestet (kein Zugang lokal); lokal läuft PHP 8.3, `composer.lock` wurde mit
   `--ignore-platform-req=php` aktualisiert.
+
+## Podcast
+
+Frontend-Modul **„Podcast“** (`podcast_module`): alle Folgen aus dem RSS-Feed mit nativem Audio-Player,
+die neuesten 10 offen, ältere eingeklappt. Code in `src/Podcast/`, Template
+`templates/frontend_module/podcast_module.html.twig`, Tests in `tests/Podcast/`.
+
+- Feed-Adresse und die optionalen Abo-Links stehen am Modul (`tl_module.podcast*`, nur DCA).
+- `PodcastCron` (stündlich) holt den Feed; die Liste liegt ohne Ablauf in `cache.app`. Nur wenn dort nichts
+  steht, holt der Seitenaufruf selbst. Bei Fehlern bleibt der letzte Stand (Meldung im Log).
+- Cover werden nach `public/podcast-media/` kopiert (Deployer-`shared_dirs`). Audio lädt der Browser erst
+  beim Abspielen direkt vom Hoster (Downloads zählen dort) – in der Datenschutzerklärung nennen.

@@ -12,6 +12,7 @@ set('shared_dirs', [
   'contao-manager',
   'files/steelers',
   '{{public_path}}/gameday-media',
+  '{{public_path}}/podcast-media',
   '{{public_path}}/share',
   'system/config',
   'var/backups',
