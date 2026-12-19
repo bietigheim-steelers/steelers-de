@@ -7,16 +7,20 @@
   densities: '1x, 2x'
 }) %}
 
-{% set ogimage = figure(singleSRC, news_image_size, {
+{% set ogimage = singleSRC ? figure(singleSRC, news_image_size, {
   metadata: { alt: newsHeadline },
-}) %}
+}) : null %}
 
 {% set game = game_id|get_game_details %}
 
 <div class="group relative bg-white border border-gray-200 mx-2 xl:mx-4 flex flex-col overflow-hidden">
   <div class="flex flex-col bg-white h-full">
-    <a href="{{ link }}" data-bigimage="{{ singleSRC }}">
-      <img src="{{ ogimage.image.img.src }}" width="296" height="370" alt="{{ newsHeadline }}" class="aspect-news w-full">
+    <a href="{{ link }}"{% if singleSRC %} data-bigimage="{{ singleSRC }}"{% endif %}>
+      {% if ogimage and ogimage.image.img.src|default %}
+        <img src="{{ ogimage.image.img.src }}" width="296" height="370" alt="{{ newsHeadline }}" class="aspect-news w-full">
+      {% else %}
+        <div class="aspect-news w-full bg-steelgreen"></div>
+      {% endif %}
     </a>
     <div class="p-5 grow flex flex-col">
       <div class="text-gray-400 italic uppercase text-sm">
