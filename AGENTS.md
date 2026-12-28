@@ -973,7 +973,7 @@ Neu sichtbare News lösen einen Push an das FCM-Topic `news` aus. Contao feuert 
   je Token in `tl_app_device` (nur DCA), damit ein erneutes Registrieren nur die Differenz bei FCM ändert.
   Rate-Limit 30 Anfragen/15 min je IP; ohne FCM-Parameter antwortet die API mit 503. `games` und `results` werden nur
   abonniert, gesendet wird dafür noch nichts.
-- **Payload:** `notification.title` = Überschrift, `notification.body` = Teaser (ohne HTML, max. 180 Zeichen),
+- **Payload:** `notification.title` = Überschrift, `notification.body` = „Kategorie: Teaser“ (ohne HTML, max. 180 Zeichen; ohne Teaser nur die Kategorie),
   `data.newsId`. Auth per OAuth-Token aus der Service-Account-JSON (`google/auth`, Token im `cache.app`).
 - **Parameter** (`config/parameters.yml`, nicht im Git, **vor dem Deploy** anlegen): `fcm_project_id`,
   `fcm_service_account_file` (absoluter Pfad, außerhalb von `public/`, nicht im Git). Leer = es wird nichts gesendet.

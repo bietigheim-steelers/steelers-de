@@ -614,6 +614,13 @@ components:
           type: string
           format: uri
           description: Kanonische Adresse auf steelers.de (Teilen-Funktion).
+        redirectUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: >
+            Nur bei News mit interner Weiterleitung (haben keinen Text): Zielseite, die die App beim
+            Antippen direkt öffnet.
         gameId:
           type: integer
           nullable: true

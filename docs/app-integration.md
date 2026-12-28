@@ -314,6 +314,8 @@ Felder siehe `openapi.yaml`; hier das Verhalten und die Eigenheiten der Daten.
   (z. B. 3 Zeilen) und zeigt in der Detailansicht den Teaser vollständig.
 - **Detailansicht:** Bild, Titel, Datum, Teaser, Kategorien und ein Button „Auf steelers.de lesen“ (`webUrl`).
   `webUrl` kann `null` sein.
+- **Weiterleitung:** Ist `redirectUrl` gesetzt (News ohne Text), öffnet die App statt der Detailansicht direkt
+  diese Seite – beim Antippen in Listen und beim Tipp auf den Push.
 - `gameId` verknüpft ein Spiel (→ `GET /games/{id}`), `video.url` gibt es nur bei Videobeiträgen.
 
 ### Spiele – `GET /games`, `GET /games/{id}`

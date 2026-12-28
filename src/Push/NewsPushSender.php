@@ -134,7 +134,8 @@ class NewsPushSender
     }
 
     /**
-     * Text des Pushs: "Kategorie: Teaser" (erste zugewiesene, veroeffentlichte Kategorie).
+     * Text des Pushs: "Kategorie: Teaser" (erste zugewiesene, veroeffentlichte Kategorie);
+     * ohne Teaser nur die Kategorie.
      *
      * @param array<string, mixed> $news
      */
@@ -148,9 +149,9 @@ class NewsPushSender
              ORDER BY c.sorting LIMIT 1",
             [$news['id']]
         );
-        $prefix = \is_string($category) && '' !== trim($category) ? trim($category).': ' : '';
+        $category = \is_string($category) ? trim($category) : '';
 
-        return $this->truncate($prefix.$teaser);
+        return $this->truncate(implode(': ', array_filter([$category, $teaser], static fn (string $part): bool => '' !== $part)));
     }
 
     /**

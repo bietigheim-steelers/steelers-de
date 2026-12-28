@@ -137,6 +137,8 @@ class NewsController extends AbstractApiController
             $video = ['url' => $news->playerUrl];
         }
 
+        $webUrl = $this->webUrl($news);
+
         return [
             'id' => (int) $news->id,
             'title' => $this->format->plain($news->headline) ?? '',
@@ -146,7 +148,9 @@ class NewsController extends AbstractApiController
             'image' => $image,
             'categories' => $categories,
             'featured' => (bool) $news->featured,
-            'webUrl' => $this->webUrl($news),
+            'webUrl' => $webUrl,
+            // News ohne Text mit interner Weiterleitung: die App oeffnet direkt die Zielseite.
+            'redirectUrl' => $news->source === 'internal' ? $webUrl : null,
             'gameId' => $news->game_id ? (int) $news->game_id : null,
             'video' => $video,
         ];
