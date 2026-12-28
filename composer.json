@@ -15,7 +15,7 @@
     "terminal42/contao-conditionalformfields": "^3.1",
     "terminal42/notification_center": "^2.5",
     "twig/intl-extra": "3.23",
-    "phpoffice/phpspreadsheet": "5.5.0",
+    "phpoffice/phpspreadsheet": "^5.9",
     "maennchen/zipstream-php": "^3.2",
     "terminal42/contao-leads": "^3.2",
     "symfony/microsoft-graph-mailer": "^7.4",
