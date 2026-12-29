@@ -20,6 +20,9 @@
 
     {% block head %}
         <meta charset="{{ charset }}">
+        {# Im In-App-Browser der Steelers-App keinen Header zeigen. Bewusst im Browser geprüft:
+           die Seite kommt für alle gleich aus dem HTTP-Cache. #}
+        <script>if (navigator.userAgent.indexOf('SteelersApp') !== -1) document.documentElement.classList.add('layout--no-header');</script>
         <link rel="apple-touch-icon" sizes="180x180" href="/files/steelers/icons/apple-touch-icon.png">
         <link rel="icon" type="image/png" sizes="32x32" href="/files/steelers/icons/favicon-32x32.png">
         <link rel="icon" type="image/png" sizes="16x16" href="/files/steelers/icons/favicon-16x16.png">
